@@ -16,10 +16,8 @@ export default async function Home({
 
   return (
     <div className="flex flex-col">
-      <Hero/>
-      <Suspense fallback={<TopFeedsSkeleton />}>
-        <TopFeeds articles={data} query={query} />
-      </Suspense>
+      <Hero />
+      <TopFeeds articles={data} query={query} />
     </div>
   );
 }

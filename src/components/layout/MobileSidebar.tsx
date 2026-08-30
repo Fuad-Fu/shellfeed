@@ -11,8 +11,12 @@ import {
 } from "@/components/ui/sheet";
 import { SidebarContent } from "./Sidebar";
 import { Button } from "@/components/ui/button";
+import { CategoryCounts } from "@/lib/queries";
 
-export function MobileSidebar() {
+interface MobileSidebarProps{
+    counts: CategoryCounts;
+}
+export function MobileSidebar({counts}: MobileSidebarProps) {
     const [open, setOpen] = useState(false);
 
     return (
@@ -26,7 +30,7 @@ export function MobileSidebar() {
             </SheetTrigger>
 
             <SheetContent side="right" className="w-64 border-border bg-sidebar p-0">
-                <SidebarContent onClick={()=>setOpen(false)} />
+                <SidebarContent counts={counts}  onClick={()=>setOpen(false)} />
             </SheetContent>
         </Sheet>
     );

@@ -13,6 +13,8 @@ import {
 import { ArticleReader } from "./article-reader";
 import { type Article } from "@/db/schema";
 import { ExternalLink } from "lucide-react";
+import { ArticleContentSkeleton } from "./feed-skeleton";
+import { Skeleton } from "../ui/skeleton";
 
 
 const fetchArticle = async (id: string): Promise<Article> => {
@@ -29,7 +31,7 @@ function SheetLogic() {
     const articleId = searchParams.get("articleId");
 
 
-    const { data: article, isLoading } = useQuery({
+    const { data: article, isLoading, isError } = useQuery({
         queryKey: ["article", articleId],
         queryFn: () => fetchArticle(articleId!),
 
@@ -51,7 +53,21 @@ function SheetLogic() {
                 className="w-full! md:max-w-5xl! overflow-y-auto border-l border-border bg-background p-0 inset-y-0 right-0! sm:right-10! lg:right-[calc((100vw-1200px)/2+40px)]! 2xl:right-[calc((100vw-1440px)/2+40px)]!"
             >
                 {isLoading ? (
-                    <div className="p-8 text-sm text-dim animate-pulse">Fetching article...</div>
+                    // 1. Full Page Skeleton Loading State
+                    <div className="flex flex-col">
+                        <div className="p-6 text-left border-b border-border">
+                            <Skeleton className="h-3 w-24 mb-3" />
+                            <Skeleton className="h-6 w-full mb-2" />
+                            <Skeleton className="h-6 w-3/4 mb-4" />
+                            <Skeleton className="h-3 w-32" />
+                        </div>
+                        <div className="p-6">
+                            {/* 2. Article Content Skeleton */}
+                            <ArticleContentSkeleton />
+                        </div>
+                    </div>
+                ) : isError ? (
+                    <div className="p-8 text-sm text-destructive">Error loading article. Check console.</div>
                 ) : article ? (
                     <>
                         <SheetHeader className="p-6 text-left border-b border-border">

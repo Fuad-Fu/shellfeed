@@ -22,7 +22,7 @@ export default function Hero() {
 
 
                 <p className="text-sm text-dim leading-relaxed">
-                    AI-curated feed of CVE exploits, writeups, threat news, and videos — filtered by relevance and scored for impact.
+                    AI-curated feed of CVE exploits, writeup, threat news, and videos — filtered by relevance and scored for impact.
                 </p>
 
                 <div className="font-mono text-xs text-dim space-y-1.5 border-l-2 border-border pl-4">

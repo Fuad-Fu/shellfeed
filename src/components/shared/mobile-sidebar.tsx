@@ -9,9 +9,9 @@ import {
     SheetHeader,
     SheetTitle,
 } from "@/components/ui/sheet";
-import { SidebarContent } from "./Sidebar";
+import { SidebarContent } from "./sidebar";
 import { Button } from "@/components/ui/button";
-import { CategoryCounts } from "@/lib/queries";
+import { CategoryCounts } from "@/lib/types";
 
 interface MobileSidebarProps{
     counts: CategoryCounts;

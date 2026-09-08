@@ -1,5 +1,6 @@
 import { ContentBlock } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import Image from "next/image";
 
 export function ArticleReader({ content }: { content: ContentBlock[] }) {
     return (
@@ -17,11 +18,16 @@ export function ArticleReader({ content }: { content: ContentBlock[] }) {
                         );
                     case "image":
                         return (
-                            <div key={index} className="my-4 border border-border bg-card">
-                                <img
+                            <div key={index} className="my-4 border border-border bg-card overflow-hidden">
+                                <Image
                                     src={block.src}
                                     alt={block.alt || "Article image"}
-                                    className="w-full object-cover"
+                                    width={1000} // Arbitrary base width
+                                    height={500} // Arbitrary base height to maintain aspect ratio
+                                    sizes="(max-width: 768px) 100vw, 768px" // Sheet is capped at 768px (3xl)
+                                    style={{ width: "100%", height: "auto" }} // Override the arbitrary dimensions
+                                    className="object-cover"
+                                    unoptimized
                                 />
                             </div>
                         );

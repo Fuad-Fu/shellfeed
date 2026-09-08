@@ -1,8 +1,9 @@
 import { Suspense } from "react";
-import Hero from "@/components/feed/Hero";
-import { TopFeeds } from "@/components/feed/top-feeds";
-import { TopFeedsSkeleton } from "@/components/feed/feed-skeleton";
-import { getTopFeeds, searchArticles } from "@/lib/queries"; // <-- Import DB query
+import Hero from "@/components/shared/hero";
+import { TopFeeds } from "@/components/home/top-feeds";
+import { TopFeedsSkeleton } from "@/components/shared/feed-skeleton";
+
+export const revalidate = 300;
 
 export default async function Home({
   searchParams,
@@ -12,12 +13,12 @@ export default async function Home({
   const { q } = await searchParams;
   const query = q || "";
 
-  const data = query ? await searchArticles(query) : await getTopFeeds();
-
   return (
     <div className="flex flex-col">
-      <Hero />
-      <TopFeeds articles={data} query={query} />
+      <Hero/>
+      <Suspense fallback={<TopFeedsSkeleton />}>
+        <TopFeeds query={query} />
+      </Suspense>
     </div>
   );
 }

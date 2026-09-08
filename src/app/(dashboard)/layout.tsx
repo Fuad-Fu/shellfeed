@@ -1,9 +1,9 @@
-import { ArticleSheet } from "@/components/feed/article-sheet";
-import { Container } from "@/components/layout/Container";
-import { Footer } from "@/components/layout/footer";
-import Navbar from "@/components/layout/Navbar";
-import { Sidebar } from "@/components/layout/Sidebar";
-import { getCategoryCounts } from "@/lib/queries";
+import { ArticleSheet } from "@/components/news/article-sheet";
+import { Writeupheet } from "@/components/writeup/writeup-sheet";
+import { Container } from "@/components/shared/container";
+import Navbar from "@/components/shared/navbar";
+import { Sidebar } from "@/components/shared/sidebar";
+import { getCategoryCounts } from "@/db/shared/data";
 
 export default async function DashboardLayout({
     children,
@@ -24,6 +24,7 @@ export default async function DashboardLayout({
                         {children}
                     </div>
                     <ArticleSheet />
+                    <Writeupheet/>
                 </main>
             </div>
 

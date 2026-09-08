@@ -2,12 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search, Zap, FileText, Newspaper, Video, type LucideIcon, Info, Home, Terminal } from "lucide-react";
+import { Zap, FileText, Newspaper, Video, type LucideIcon, Info, Home, Terminal } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { getCategoryCounts } from "@/lib/mock-data";
 import { Suspense } from "react";
-import { FeedSearch } from "../feed/feed-search";
-import { CategoryCounts } from "@/lib/queries";
+import { FeedSearch } from "../home/feed-search";
+import { CategoryCounts } from "@/lib/types";
 
 interface SidebarProps{
     counts: CategoryCounts
@@ -19,7 +18,7 @@ interface SidebarContentProps extends SidebarProps{
 
 
 interface NavItem {
-    slug: "cves" | "writeups" | "news" | "videos";
+    slug: "cves" | "writeup" | "news" | "videos";
     label: string;
     icon: LucideIcon;
 }
@@ -27,7 +26,7 @@ interface NavItem {
 const categories: NavItem[] = [
     { slug: "news", label: "News", icon: Newspaper },
     { slug: "cves", label: "CVEs", icon: Zap },
-    { slug: "writeups", label: "Writeups", icon: FileText },
+    { slug: "writeup", label: "Writeup", icon: FileText },
     { slug: "videos", label: "Videos", icon: Video },
 ];
 
@@ -87,13 +86,13 @@ export function SidebarContent({onClick, counts}: SidebarContentProps) {
                     </span>
                     <div className="flex flex-col gap-1">
                         {categories.map((cat) => {
-                            const isActive = pathname === `/category/${cat.slug}`;
+                            const isActive = pathname === `/${cat.slug}`;
                             const Icon = cat.icon;
 
                             return (
                                 <Link
                                     key={cat.slug}
-                                    href={`/category/${cat.slug}`}
+                                    href={`/${cat.slug}`}
                                     onClick={onClick}
                                     className={cn(
                                         "group flex items-center gap-3 px-3 py-2 text-xs font-medium transition-colors border",

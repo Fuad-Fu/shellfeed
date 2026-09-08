@@ -11,14 +11,14 @@ import {
     SheetDescription,
 } from "@/components/ui/sheet";
 import { ArticleReader } from "./article-reader";
-import { type Article } from "@/db/schema";
+import { type Article } from "@/db/news/schema";
 import { ExternalLink } from "lucide-react";
-import { ArticleContentSkeleton } from "./feed-skeleton";
+import { ArticleContentSkeleton } from "../shared/feed-skeleton";
 import { Skeleton } from "../ui/skeleton";
 
 
 const fetchArticle = async (id: string): Promise<Article> => {
-    const res = await fetch(`/api/articles/${id}`);
+    const res = await fetch(`/api/news/${id}`);
     if (!res.ok) throw new Error("Network response was not ok");
     return res.json();
 };
@@ -28,32 +28,30 @@ function SheetLogic() {
     const router = useRouter();
     const pathname = usePathname();
 
-    const articleId = searchParams.get("articleId");
+    const nid = searchParams.get("nid");
 
 
     const { data: article, isLoading, isError } = useQuery({
-        queryKey: ["article", articleId],
-        queryFn: () => fetchArticle(articleId!),
-
-        enabled: !!articleId,
+        queryKey: ["article", nid],
+        queryFn: () => fetchArticle(nid!),
+        enabled: !!nid,
     });
 
     const handleOpenChange = (open: boolean) => {
         if (!open) {
             const params = new URLSearchParams(searchParams.toString());
-            params.delete("articleId");
+            params.delete("nid");
             router.replace(`${pathname}?${params.toString()}`, { scroll: false });
         }
     };
 
     return (
-        <Sheet open={!!articleId} onOpenChange={handleOpenChange}>
+        <Sheet open={!!nid} onOpenChange={handleOpenChange}>
             <SheetContent
                 side="right"
                 className="w-full! md:max-w-5xl! overflow-y-auto border-l border-border bg-background p-0 inset-y-0 right-0! sm:right-10! lg:right-[calc((100vw-1200px)/2+40px)]! 2xl:right-[calc((100vw-1440px)/2+40px)]!"
             >
                 {isLoading ? (
-                    // 1. Full Page Skeleton Loading State
                     <div className="flex flex-col">
                         <div className="p-6 text-left border-b border-border">
                             <Skeleton className="h-3 w-24 mb-3" />
@@ -62,7 +60,7 @@ function SheetLogic() {
                             <Skeleton className="h-3 w-32" />
                         </div>
                         <div className="p-6">
-                            {/* 2. Article Content Skeleton */}
+
                             <ArticleContentSkeleton />
                         </div>
                     </div>

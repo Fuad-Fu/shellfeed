@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { MobileSidebar } from "./MobileSidebar";
+import { MobileSidebar } from "./mobile-sidebar";
 import { NavLinks } from "./nav-links"; 
-import { getCategoryCounts } from "@/lib/queries";
+import { getCategoryCounts } from "@/db/shared/data";
 
 export default async function Navbar() {
     const counts = await getCategoryCounts();

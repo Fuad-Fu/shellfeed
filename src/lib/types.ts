@@ -3,7 +3,7 @@ export type CategoryCounts = {
     news: number;
     writeup: number;
     cves: number;
-    videos: number;
+    video: number;
 };
 
 export type ContentBlock =

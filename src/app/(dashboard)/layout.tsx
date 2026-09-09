@@ -4,6 +4,7 @@ import { Container } from "@/components/shared/container";
 import Navbar from "@/components/shared/navbar";
 import { Sidebar } from "@/components/shared/sidebar";
 import { getCategoryCounts } from "@/db/shared/data";
+import { VideoSheet } from "@/components/video/video-sheet";
 
 export default async function DashboardLayout({
     children,
@@ -25,6 +26,7 @@ export default async function DashboardLayout({
                     </div>
                     <ArticleSheet />
                     <Writeupheet/>
+                    <VideoSheet/>
                 </main>
             </div>
 

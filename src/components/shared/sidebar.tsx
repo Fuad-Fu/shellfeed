@@ -18,7 +18,7 @@ interface SidebarContentProps extends SidebarProps{
 
 
 interface NavItem {
-    slug: "cves" | "writeup" | "news" | "videos";
+    slug: "cves" | "writeup" | "news" | "video";
     label: string;
     icon: LucideIcon;
 }
@@ -27,7 +27,7 @@ const categories: NavItem[] = [
     { slug: "news", label: "News", icon: Newspaper },
     { slug: "cves", label: "CVEs", icon: Zap },
     { slug: "writeup", label: "Writeup", icon: FileText },
-    { slug: "videos", label: "Videos", icon: Video },
+    { slug: "video", label: "Videos", icon: Video },
 ];
 
 export function SidebarContent({onClick, counts}: SidebarContentProps) {

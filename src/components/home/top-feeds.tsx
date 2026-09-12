@@ -1,4 +1,5 @@
-import { Flame } from "lucide-react";
+import { ArrowRight, FileCode, Flame, Newspaper, Video } from "lucide-react";
+import Link from "next/link";
 import { getTopFeeds, searchArticles } from "@/db/news/data";
 import { getTopWriteup, searchWriteup } from "@/db/writeup/data";
 import { getTopVideos, searchVideos } from "@/db/video/data";
@@ -8,19 +9,19 @@ import { VideoCard } from "@/components/video/video-card";
 
 export async function TopFeeds({ query = "" }: { query?: string }) {
     const [news, writeups, videos] = await Promise.all([
-        query ? searchArticles(query, 50) : getTopFeeds(3),
-        query ? searchWriteup(query, 50) : getTopWriteup(3),
-        query ? searchVideos(query, 50) : getTopVideos(3), // <-- Add videos
+        query ? searchArticles(query, 3) : getTopFeeds(3),
+        query ? searchWriteup(query, 3) : getTopWriteup(3),
+        query ? searchVideos(query, 3) : getTopVideos(3),
     ]);
 
     if (query && news.length === 0 && writeups.length === 0 && videos.length === 0) {
         return (
             <section className="mb-12">
-                <div className="mb-4 flex items-center gap-2 border-b border-border pb-2">
-                    <Flame className="h-4 w-4 text-primary" />
-                    <h2 className="text-sm font-semibold uppercase tracking-widest text-dim">Search Results</h2>
+                <div className="mb-4 flex items-center gap-2 border-b-2 border-border pb-3">
+                    <Flame className="h-5 w-5 text-primary" />
+                    <h2 className="text-lg font-extrabold uppercase tracking-tight text-dim">Search Results</h2>
                 </div>
-                <div className="border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+                <div className="border-2 border-dashed border-border p-8 text-center text-sm text-muted-foreground">
                     No articles found matching "{query}".
                 </div>
             </section>
@@ -31,16 +32,22 @@ export async function TopFeeds({ query = "" }: { query?: string }) {
         <div className="flex flex-col gap-12">
             {news.length > 0 && (
                 <section className="mb-5">
-                    <div className="mb-4 flex items-center gap-2 border-b border-border pb-2">
-                        <Flame className="h-4 w-4 text-primary" />
-                        <h2 className="text-sm font-semibold uppercase tracking-widest text-dim">
-                            {query ? `News Results for "${query}"` : "Top News"}
-                        </h2>
-                        <span className="ml-auto text-[0.65rem] text-muted-foreground">{news.length} articles</span>
+                    <div className="mb-6 flex items-center justify-between border-b-2 border-border pb-3">
+                        <div className="flex items-center gap-3">
+                            <Newspaper className="h-5 w-5 text-primary" />
+                            <h2 className="text-base font-extrabold uppercase text-foreground">
+                                {query ? `News Results` : "Top News"}
+                            </h2>
+                        </div>
+                        {!query && (
+                            <Link href="/news" className="flex items-center gap-2 border-2 border-border bg-card px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-dim hover:border-primary hover:text-primary transition-all shadow-[2px_2px_0px_0px_#1a1a1a] hover:shadow-[3px_3px_0px_0px_#00ff88]">
+                                View All
+                            </Link>
+                        )}
                     </div>
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    <div className="flex md:grid md:grid-cols-3 gap-6 overflow-x-auto no-scrollbar pb-4 md:pb-0">
                         {news.map((article, index) => (
-                            <NewsCard key={article.id} article={article} index={index} query={query} />
+                            <NewsCard key={article.id} article={article} index={index} query={query} isCarousel />
                         ))}
                     </div>
                 </section>
@@ -48,16 +55,24 @@ export async function TopFeeds({ query = "" }: { query?: string }) {
 
             {writeups.length > 0 && (
                 <section className="mb-5">
-                    <div className="mb-4 flex items-center gap-2 border-b border-border pb-2">
-                        <Flame className="h-4 w-4 text-primary" />
-                        <h2 className="text-sm font-semibold uppercase tracking-widest text-dim">
-                            {query ? `Writeup Results for "${query}"` : "Top Writeups"}
-                        </h2>
-                        <span className="ml-auto text-[0.65rem] text-muted-foreground">{writeups.length} articles</span>
+                    {/* Neubrutalist Header */}
+                    <div className="mb-6 flex items-center justify-between border-b-2 border-border pb-3">
+
+                        <div className="flex items-center gap-3">
+                            <FileCode className="h-5 w-5 text-primary" />
+                            <h2 className="text-base font-extrabold uppercase text-foreground">
+                                {query ? `Writeup Results` : "Top Writeups"}
+                            </h2>
+                        </div>
+                        {!query && (
+                            <Link href="/writeup" className="flex items-center gap-2 border-2 border-border bg-card px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-dim hover:border-primary hover:text-primary transition-all shadow-[2px_2px_0px_0px_#1a1a1a] hover:shadow-[3px_3px_0px_0px_#00ff88]">
+                                View All
+                            </Link>
+                        )}
                     </div>
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    <div className="flex md:grid md:grid-cols-3 gap-6 overflow-x-auto no-scrollbar pb-4 md:pb-0">
                         {writeups.map((writeup, index) => (
-                            <WriteupCard key={writeup.id} writeup={writeup} index={index} query={query} />
+                            <WriteupCard key={writeup.id} writeup={writeup} index={index} query={query} isCarousel />
                         ))}
                     </div>
                 </section>
@@ -65,16 +80,23 @@ export async function TopFeeds({ query = "" }: { query?: string }) {
 
             {videos.length > 0 && (
                 <section className="mb-5">
-                    <div className="mb-4 flex items-center gap-2 border-b border-border pb-2">
-                        <Flame className="h-4 w-4 text-primary" />
-                        <h2 className="text-sm font-semibold uppercase tracking-widest text-dim">
-                            {query ? `Video Results for "${query}"` : "Top Videos"}
-                        </h2>
-                        <span className="ml-auto text-[0.65rem] text-muted-foreground">{videos.length} videos</span>
+                    <div className="mb-6 flex items-center justify-between border-b-2 border-border pb-3">
+
+                        <div className="flex items-center gap-3">
+                            <Video className="h-5 w-5 text-primary" />
+                            <h2 className="text-base font-extrabold uppercase text-foreground">
+                                {query ? `Video Results` : "Top Videos"}
+                            </h2>
+                        </div>
+                        {!query && (
+                            <Link href="/video" className="flex items-center gap-2 border-2 border-border bg-card px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-dim hover:border-primary hover:text-primary transition-all shadow-[2px_2px_0px_0px_#1a1a1a] hover:shadow-[3px_3px_0px_0px_#00ff88]">
+                                View All
+                            </Link>
+                        )}
                     </div>
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    <div className="flex md:grid md:grid-cols-3 gap-6 overflow-x-auto no-scrollbar pb-4 md:pb-0">
                         {videos.map((video, index) => (
-                            <VideoCard key={video.id} video={video} index={index} />
+                            <VideoCard key={video.id} video={video} index={index} isCarousel />
                         ))}
                     </div>
                 </section>

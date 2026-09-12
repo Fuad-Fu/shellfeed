@@ -1,22 +1,35 @@
 import Link from "next/link";
 import Image from "next/image";
 import { type VideoCardType } from "@/db/video/data";
+import { cn } from "@/lib/utils";
 
 interface VideoCardProps {
     video: VideoCardType;
     index: number;
+    query?: string;
+    basePath?: string;
+    isCarousel?: boolean;
 }
 
-export function VideoCard({ video, index }: VideoCardProps) {
+export function VideoCard({ video, index, query, basePath = "/video", isCarousel = false }: VideoCardProps) {
+    // 1. Construct the URL, preserving the search query if it exists
     const params = new URLSearchParams();
-    const href = `/video/${video.id}`;
+    if (query) params.set("q", query);
+    
+    const queryString = params.toString();
+    const href = `/video/${video.id}${queryString ? `?${queryString}` : ""}`;
+    
     const dateStr = video.published_at ? new Date(video.published_at).toLocaleDateString() : "";
 
     return (
         <Link
             href={href}
             scroll={false}
-            className="group flex flex-col border border-border bg-card transition-all hover:border-primary/50 hover:bg-card-hover"
+            // Conditionally add w-[85%] and shrink-0 if it's in the carousel
+            className={cn(
+                "group flex md:w-auto flex-col border-2 border-border bg-card shadow-[4px_4px_0px_0px_#1a1a1a] transition-all hover:border-primary/50 hover:shadow-[4px_4px_0px_0px_#00ff88] hover:-translate-x-1 hover:-translate-y-1",
+                isCarousel && "w-[85%] shrink-0"
+            )}
         >
             <div className="relative h-40 w-full overflow-hidden border-b border-border bg-muted/20">
                 {video.thumbnail_url ? (

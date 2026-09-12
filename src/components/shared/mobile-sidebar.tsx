@@ -23,7 +23,7 @@ export function MobileSidebar({counts}: MobileSidebarProps) {
         <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger
                 render={
-                    <Button variant="ghost" size="icon" className="md:hidden p-0 h-8 w-8 border border-primary" />
+                    <Button variant="ghost" size="icon" className="md:hidden p-0 h-8 w-8 border border-primary shadow-[2px_2px_0px_0px_#00ff88]" />
                 }
             >
                 <Menu className="h-5 w-5 text-foreground" />

@@ -35,7 +35,7 @@ export function FeedSearch() {
                     handleSearch(e.target.value)
                 }}
                 value={input}
-                className="h-9 border-border bg-background text-xs px-3 py-2 transition-colors focus-within:border-primary"
+                className="h-9 border-border bg-background text-xs px-3 py-2 transition-colors focus-within:shadow-[2px_2px_0px_0px_#00ff88] shadow-[2px_2px_0px_0px_#1a1a1a]"
             />
         </div>
     );

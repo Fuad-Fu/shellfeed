@@ -5,7 +5,7 @@ import { getVideosCount } from "../video/data";
 export type CategoryCounts = {
     news: number;
     writeup: number;
-    cves: number;
+
     video: number;
 };
 
@@ -21,12 +21,11 @@ export const getCategoryCounts = unstable_cache(
             return {
                 news: newsCount,
                 writeup: writeupCount,
-                cves: 0,
                 video: videosCount, 
             };
         } catch (error) {
             console.error("Database Error (Category Counts):", error);
-            return { news: 0, writeup: 0, cves: 0, video: 0 };
+            return { news: 0, writeup: 0, video: 0 };
         }
     },
     ["category-counts"],

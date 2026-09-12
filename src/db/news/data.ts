@@ -1,6 +1,6 @@
 import { db } from "@/db";
 import { articles, type Article } from "@/db/news/schema";
-import { desc, ilike, or, eq, count } from "drizzle-orm";
+import { desc, ilike, or, eq, count, and, sql } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 
 export type ArticleCardType = Pick<
@@ -89,6 +89,54 @@ export const getNewsCount = unstable_cache(
     { revalidate: 300, tags: ["news"] }
 );
 
-export async function getNewsFeed(query?: string, limit: number = 50): Promise<ArticleCardType[]> {
-    return query ? await searchArticles(query, limit) : await getTopFeeds(limit);
+// 1. New Cached Function: Handles filtering by search query, tag, or both
+export const getFilteredFeeds = unstable_cache(
+    async (query?: string, tag?: string, limit: number = 50): Promise<ArticleCardType[]> => {
+        try {
+            const conditions = [];
+
+            if (query) {
+                conditions.push(
+                    or(
+                        ilike(articles.title, `%${query}%`),
+                        ilike(articles.description, `%${query}%`)
+                    )
+                );
+            }
+
+            if (tag) {
+                conditions.push(sql`${articles.tags} @> ${JSON.stringify([tag])}::jsonb`);
+            }
+
+            return await db
+                .select({
+                    id: articles.id,
+                    title: articles.title,
+                    url: articles.url,
+                    image_url: articles.image_url,
+                    description: articles.description,
+                    date: articles.date,
+                    score: articles.score,
+                })
+                .from(articles)
+                .where(conditions.length > 0 ? and(...conditions) : undefined)
+                .orderBy(desc(articles.score))
+                .limit(limit);
+        } catch (error) {
+            console.error("Database Error (getFilteredFeeds):", error);
+            return [];
+        }
+    },
+    ["filtered-feeds"], // Cache key
+    { revalidate: 300, tags: ["articles"] } // Cache for 5 mins
+);
+
+// 2. Restored Elegant Router Function
+export async function getNewsFeed(query?: string, tag?: string, limit: number = 50): Promise<ArticleCardType[]> {
+    // If there is a search query OR a tag filter, use the filtered cached query
+    if (query || tag) {
+        return await getFilteredFeeds(query, tag, limit);
+    }
+    // Otherwise, use the default top feeds cached query
+    return await getTopFeeds(limit);
 }

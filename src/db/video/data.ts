@@ -1,6 +1,6 @@
 import { db } from "@/db";
 import { videos, type Video } from "./schema";
-import { desc, ilike, or, eq, count, ne } from "drizzle-orm";
+import { desc, ilike, or, eq, count, ne, and, arrayContains } from "drizzle-orm"; // <-- Added 'and' and 'arrayContains'
 import { unstable_cache } from "next/cache";
 
 export type VideoCardType = Pick<
@@ -90,11 +90,56 @@ export const getVideosCount = unstable_cache(
     { revalidate: 300, tags: ["videos"] }
 );
 
-// Helper for the /videos page
-export async function getVideosFeed(query?: string, limit: number = 50): Promise<VideoCardType[]> {
-    return query ? await searchVideos(query, limit) : await getTopVideos(limit);
-}
+// 1. New Cached Function: Handles filtering by search query, tag, or both
+export const getFilteredVideos = unstable_cache(
+    async (query?: string, tag?: string, limit: number = 50): Promise<VideoCardType[]> => {
+        try {
+            const conditions = [];
 
+            if (query) {
+                conditions.push(
+                    or(
+                        ilike(videos.title, `%${query}%`),
+                        ilike(videos.description, `%${query}%`)
+                    )
+                );
+            }
+
+            if (tag) {
+                conditions.push(arrayContains(videos.tags, [tag]));
+            }
+
+            return await db
+                .select({
+                    id: videos.id,
+                    title: videos.title,
+                    url: videos.url,
+                    thumbnail_url: videos.thumbnail_url,
+                    channel_title: videos.channel_title,
+                    published_at: videos.published_at,
+                    duration_seconds: videos.duration_seconds,
+                    score: videos.score,
+                })
+                .from(videos)
+                .where(conditions.length > 0 ? and(...conditions) : undefined)
+                .orderBy(desc(videos.score))
+                .limit(limit);
+        } catch (error) {
+            console.error("Database Error (getFilteredVideos):", error);
+            return [];
+        }
+    },
+    ["filtered-videos"],
+    { revalidate: 300, tags: ["videos"] }
+);
+
+// 2. Elegant Router Function
+export async function getVideosFeed(query?: string, tag?: string, limit: number = 50): Promise<VideoCardType[]> {
+    if (query || tag) {
+        return await getFilteredVideos(query, tag, limit);
+    }
+    return await getTopVideos(limit);
+}
 
 export async function getOtherVideos(currentId: string, limit: number = 10): Promise<VideoCardType[]> {
     try {

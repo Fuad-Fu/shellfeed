@@ -1,6 +1,6 @@
 import { db } from "@/db";
 import { writeup, type WriteupType } from "./schema";
-import { desc, ilike, or, eq, count } from "drizzle-orm";
+import { desc, ilike, or, eq, count, and, arrayContains } from "drizzle-orm"; // <-- Import arrayContains
 import { unstable_cache } from "next/cache";
 
 export type WriteupCardType = Pick<
@@ -71,7 +71,6 @@ export async function getWriteupById(id: string) {
             .from(writeup)
             .where(eq(writeup.id, id))
             .limit(1);
-
         return result[0] || null;
     } catch (error) {
         console.error("Database Error (getWriteupById):", error);
@@ -93,7 +92,54 @@ export const getWriteupCount = unstable_cache(
     { revalidate: 300, tags: ["writeup"] }
 );
 
+// 1. Cached Function: Handles filtering by search query, tag, or both
+export const getFilteredWriteup = unstable_cache(
+    async (query?: string, tag?: string, limit: number = 50): Promise<WriteupCardType[]> => {
+        try {
+            const conditions = [];
 
-export async function getWriteupFeed(query?: string, limit: number = 50): Promise<WriteupCardType[]> {
-    return query ? await searchWriteup(query, limit) : await getTopWriteup(limit);
+            if (query) {
+                conditions.push(
+                    or(
+                        ilike(writeup.title, `%${query}%`),
+                        ilike(writeup.subtitle, `%${query}%`)
+                    )
+                );
+            }
+
+            if (tag) {
+                // Use Drizzle's native arrayContains operator!
+                // This translates to: tags @> ARRAY['tag']
+                conditions.push(arrayContains(writeup.tags, [tag]));
+            }
+
+            return await db
+                .select({
+                    id: writeup.id,
+                    title: writeup.title,
+                    url: writeup.url,
+                    cover_image: writeup.cover_image,
+                    subtitle: writeup.subtitle,
+                    pub_date: writeup.pub_date,
+                    score: writeup.score,
+                })
+                .from(writeup)
+                .where(conditions.length > 0 ? and(...conditions) : undefined)
+                .orderBy(desc(writeup.score))
+                .limit(limit);
+        } catch (error) {
+            console.error("Database Error (getFilteredWriteup):", error);
+            return [];
+        }
+    },
+    ["filtered-writeup"],
+    { revalidate: 300, tags: ["writeup"] }
+);
+
+// 2. Elegant Router Function
+export async function getWriteupFeed(query?: string, tag?: string, limit: number = 50): Promise<WriteupCardType[]> {
+    if (query || tag) {
+        return await getFilteredWriteup(query, tag, limit);
+    }
+    return await getTopWriteup(limit);
 }

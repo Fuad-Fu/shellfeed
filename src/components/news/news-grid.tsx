@@ -1,10 +1,11 @@
 import { getNewsFeed } from "@/db/news/data";
-import { NewsCard } from "@/components/news/news-card";
+import { FeedLoader } from "../shared/feed-loader";
+import { NewsCard } from "./news-card";
 
 // This async component does the fetching
 export async function NewsGrid({ query, tag }: { query: string; tag: string }) {
-    const news = await getNewsFeed(query, tag, 50);
-    if (news.length === 0) {
+    const initialNews = await getNewsFeed(query, tag, 7, 0);
+    if (initialNews.length === 0) {
         return (
             <div className="border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
                 {query || tag ? (
@@ -15,18 +16,18 @@ export async function NewsGrid({ query, tag }: { query: string; tag: string }) {
             </div>
         );
     }
+    const fetchMoreNews = async (offset: number) => {
+        "use server";
+        return getNewsFeed(query, tag, 4, offset);
+    };
 
     return (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {news.map((article, index) => (
-                <NewsCard
-                    key={article.id}
-                    article={article}
-                    index={index}
-                    query={query}
-                    basePath="/news"
-                />
-            ))}
-        </div>
+        <FeedLoader
+            type="news"
+            initialItems={initialNews}
+            fetchMore={fetchMoreNews}
+            query={query}
+            basePath="/news"
+        />
     );
 }

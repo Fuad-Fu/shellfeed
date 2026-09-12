@@ -9,7 +9,7 @@ export type ArticleCardType = Pick<
 >;
 
 export const getTopFeeds = unstable_cache(
-    async (limit: number = 3): Promise<ArticleCardType[]> => {
+    async (limit: number = 3, offset: number = 0): Promise<ArticleCardType[]> => {
         try {
             return await db
                 .select({
@@ -22,8 +22,9 @@ export const getTopFeeds = unstable_cache(
                     score: articles.score,
                 })
                 .from(articles)
-                .orderBy(desc(articles.score))
-                .limit(limit);
+                .orderBy(desc(articles.score), desc(articles.scored_at))
+                .limit(limit)
+                .offset(offset); // <-- ENSURE THIS IS HERE
         } catch (error) {
             console.error("Database Error:", error);
             return [];
@@ -34,7 +35,7 @@ export const getTopFeeds = unstable_cache(
 );
 
 export const searchArticles = unstable_cache(
-    async (query: string, limit: number = 50): Promise<ArticleCardType[]> => {
+    async (query: string, limit: number = 50, offset: number = 0): Promise<ArticleCardType[]> => {
         try {
             return await db
                 .select({
@@ -53,8 +54,9 @@ export const searchArticles = unstable_cache(
                         ilike(articles.description, `%${query}%`)
                     )
                 )
-                .orderBy(desc(articles.score))
-                .limit(limit);
+                .orderBy(desc(articles.score), desc(articles.scored_at))
+                .limit(limit)
+                .offset(offset); // <-- ENSURE THIS IS HERE
         } catch (error) {
             console.error("Database Error:", error);
             return [];
@@ -89,9 +91,8 @@ export const getNewsCount = unstable_cache(
     { revalidate: 300, tags: ["news"] }
 );
 
-// 1. New Cached Function: Handles filtering by search query, tag, or both
 export const getFilteredFeeds = unstable_cache(
-    async (query?: string, tag?: string, limit: number = 50): Promise<ArticleCardType[]> => {
+    async (query?: string, tag?: string, limit: number = 3, offset: number = 0): Promise<ArticleCardType[]> => {
         try {
             const conditions = [];
 
@@ -120,23 +121,21 @@ export const getFilteredFeeds = unstable_cache(
                 })
                 .from(articles)
                 .where(conditions.length > 0 ? and(...conditions) : undefined)
-                .orderBy(desc(articles.score))
-                .limit(limit);
+                .orderBy(desc(articles.score), desc(articles.scored_at))
+                .limit(limit)
+                .offset(offset); // <-- ENSURE THIS IS HERE
         } catch (error) {
             console.error("Database Error (getFilteredFeeds):", error);
             return [];
         }
     },
-    ["filtered-feeds"], // Cache key
-    { revalidate: 300, tags: ["articles"] } // Cache for 5 mins
+    ["filtered-feeds"],
+    { revalidate: 300, tags: ["articles"] }
 );
 
-// 2. Restored Elegant Router Function
-export async function getNewsFeed(query?: string, tag?: string, limit: number = 50): Promise<ArticleCardType[]> {
-    // If there is a search query OR a tag filter, use the filtered cached query
+export async function getNewsFeed(query?: string, tag?: string, limit: number = 3, offset: number = 0): Promise<ArticleCardType[]> {
     if (query || tag) {
-        return await getFilteredFeeds(query, tag, limit);
+        return await getFilteredFeeds(query, tag, limit, offset);
     }
-    // Otherwise, use the default top feeds cached query
-    return await getTopFeeds(limit);
+    return await getTopFeeds(limit, offset);
 }

@@ -1,6 +1,6 @@
 import { db } from "@/db";
 import { writeup, type WriteupType } from "./schema";
-import { desc, ilike, or, eq, count, and, arrayContains } from "drizzle-orm"; // <-- Import arrayContains
+import { desc, ilike, or, eq, count, and, arrayContains } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 
 export type WriteupCardType = Pick<
@@ -9,7 +9,7 @@ export type WriteupCardType = Pick<
 >;
 
 export const getTopWriteup = unstable_cache(
-    async (limit: number = 3): Promise<WriteupCardType[]> => {
+    async (limit: number = 6, offset: number = 0): Promise<WriteupCardType[]> => {
         try {
             return await db
                 .select({
@@ -22,8 +22,10 @@ export const getTopWriteup = unstable_cache(
                     score: writeup.score,
                 })
                 .from(writeup)
-                .orderBy(desc(writeup.score))
-                .limit(limit);
+                // Added tie-breaker for stable pagination
+                .orderBy(desc(writeup.score), desc(writeup.scored_at))
+                .limit(limit)
+                .offset(offset); // <-- ADDED OFFSET
         } catch (error) {
             console.error("Database Error (getTopWriteup):", error);
             return [];
@@ -34,7 +36,7 @@ export const getTopWriteup = unstable_cache(
 );
 
 export const searchWriteup = unstable_cache(
-    async (query: string, limit: number = 50): Promise<WriteupCardType[]> => {
+    async (query: string, limit: number = 50, offset: number = 0): Promise<WriteupCardType[]> => {
         try {
             return await db
                 .select({
@@ -53,8 +55,10 @@ export const searchWriteup = unstable_cache(
                         ilike(writeup.subtitle, `%${query}%`)
                     )
                 )
-                .orderBy(desc(writeup.score))
-                .limit(limit);
+                // Added tie-breaker for stable pagination
+                .orderBy(desc(writeup.score), desc(writeup.scored_at))
+                .limit(limit)
+                .offset(offset); // <-- ADDED OFFSET
         } catch (error) {
             console.error("Database Error (searchWriteup):", error);
             return [];
@@ -92,9 +96,8 @@ export const getWriteupCount = unstable_cache(
     { revalidate: 300, tags: ["writeup"] }
 );
 
-// 1. Cached Function: Handles filtering by search query, tag, or both
 export const getFilteredWriteup = unstable_cache(
-    async (query?: string, tag?: string, limit: number = 50): Promise<WriteupCardType[]> => {
+    async (query?: string, tag?: string, limit: number = 6, offset: number = 0): Promise<WriteupCardType[]> => {
         try {
             const conditions = [];
 
@@ -108,8 +111,6 @@ export const getFilteredWriteup = unstable_cache(
             }
 
             if (tag) {
-                // Use Drizzle's native arrayContains operator!
-                // This translates to: tags @> ARRAY['tag']
                 conditions.push(arrayContains(writeup.tags, [tag]));
             }
 
@@ -125,8 +126,10 @@ export const getFilteredWriteup = unstable_cache(
                 })
                 .from(writeup)
                 .where(conditions.length > 0 ? and(...conditions) : undefined)
-                .orderBy(desc(writeup.score))
-                .limit(limit);
+                // Added tie-breaker for stable pagination
+                .orderBy(desc(writeup.score), desc(writeup.scored_at))
+                .limit(limit)
+                .offset(offset); // <-- ADDED OFFSET
         } catch (error) {
             console.error("Database Error (getFilteredWriteup):", error);
             return [];
@@ -136,10 +139,10 @@ export const getFilteredWriteup = unstable_cache(
     { revalidate: 300, tags: ["writeup"] }
 );
 
-// 2. Elegant Router Function
-export async function getWriteupFeed(query?: string, tag?: string, limit: number = 50): Promise<WriteupCardType[]> {
+// Router Function
+export async function getWriteupFeed(query?: string, tag?: string, limit: number = 6, offset: number = 0): Promise<WriteupCardType[]> {
     if (query || tag) {
-        return await getFilteredWriteup(query, tag, limit);
+        return await getFilteredWriteup(query, tag, limit, offset);
     }
-    return await getTopWriteup(limit);
+    return await getTopWriteup(limit, offset);
 }

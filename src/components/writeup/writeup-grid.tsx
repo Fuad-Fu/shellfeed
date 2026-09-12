@@ -1,10 +1,11 @@
 import { getWriteupFeed } from "@/db/writeup/data";
+import { FeedLoader } from "@/components/shared/feed-loader";
 import { WriteupCard } from "@/components/writeup/writeup-card";
 
 export async function WriteupGrid({ query, tag }: { query: string; tag: string }) {
-    const writeups = await getWriteupFeed(query, tag, 50);
+    const initialWriteups = await getWriteupFeed(query, tag, 7, 0);
 
-    if (writeups.length === 0) {
+    if (initialWriteups.length === 0) {
         return (
             <div className="border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
                 {query || tag ? (
@@ -15,18 +16,18 @@ export async function WriteupGrid({ query, tag }: { query: string; tag: string }
             </div>
         );
     }
+    const fetchMoreWriteups = async (offset: number) => {
+        "use server";
+        return getWriteupFeed(query, tag, 4, offset);
+    };
 
     return (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {writeups.map((writeup, index) => (
-                <WriteupCard
-                    key={writeup.id}
-                    writeup={writeup}
-                    index={index}
-                    query={query}
-                    basePath="/writeup"
-                />
-            ))}
-        </div>
+        <FeedLoader
+            type="writeup"
+            initialItems={initialWriteups}
+            fetchMore={fetchMoreWriteups}
+            query={query}
+            basePath="/writeup"
+        />
     );
 }

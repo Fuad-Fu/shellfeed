@@ -1,6 +1,6 @@
 import { db } from "@/db";
 import { videos, type Video } from "./schema";
-import { desc, ilike, or, eq, count, ne, and, arrayContains } from "drizzle-orm"; // <-- Added 'and' and 'arrayContains'
+import { desc, ilike, or, eq, count, ne, and, arrayContains } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 
 export type VideoCardType = Pick<
@@ -9,157 +9,93 @@ export type VideoCardType = Pick<
 >;
 
 export const getTopVideos = unstable_cache(
-    async (limit: number = 3): Promise<VideoCardType[]> => {
+    async (limit: number = 6, offset: number = 0): Promise<VideoCardType[]> => {
         try {
             return await db
                 .select({
-                    id: videos.id,
-                    title: videos.title,
-                    url: videos.url,
-                    thumbnail_url: videos.thumbnail_url,
-                    channel_title: videos.channel_title,
-                    published_at: videos.published_at,
-                    duration_seconds: videos.duration_seconds,
-                    score: videos.score,
+                    id: videos.id, title: videos.title, url: videos.url,
+                    thumbnail_url: videos.thumbnail_url, channel_title: videos.channel_title,
+                    published_at: videos.published_at, duration_seconds: videos.duration_seconds, score: videos.score,
                 })
                 .from(videos)
-                .orderBy(desc(videos.score))
-                .limit(limit);
-        } catch (error) {
-            console.error("Database Error (getTopVideos):", error);
-            return [];
-        }
+                .orderBy(desc(videos.score), desc(videos.scored_at)) // Tie-breaker
+                .limit(limit)
+                .offset(offset);
+        } catch (error) { console.error("Database Error (getTopVideos):", error); return []; }
     },
-    ["top-videos"],
-    { revalidate: 300, tags: ["videos"] }
+    ["top-videos"], { revalidate: 300, tags: ["videos"] }
 );
 
 export const searchVideos = unstable_cache(
-    async (query: string, limit: number = 50): Promise<VideoCardType[]> => {
+    async (query: string, limit: number = 50, offset: number = 0): Promise<VideoCardType[]> => {
         try {
             return await db
                 .select({
-                    id: videos.id,
-                    title: videos.title,
-                    url: videos.url,
-                    thumbnail_url: videos.thumbnail_url,
-                    channel_title: videos.channel_title,
-                    published_at: videos.published_at,
-                    duration_seconds: videos.duration_seconds,
-                    score: videos.score,
+                    id: videos.id, title: videos.title, url: videos.url,
+                    thumbnail_url: videos.thumbnail_url, channel_title: videos.channel_title,
+                    published_at: videos.published_at, duration_seconds: videos.duration_seconds, score: videos.score,
                 })
                 .from(videos)
-                .where(
-                    or(
-                        ilike(videos.title, `%${query}%`),
-                        ilike(videos.description, `%${query}%`)
-                    )
-                )
-                .orderBy(desc(videos.score))
-                .limit(limit);
-        } catch (error) {
-            console.error("Database Error (searchVideos):", error);
-            return [];
-        }
+                .where(or(ilike(videos.title, `%${query}%`), ilike(videos.description, `%${query}%`)))
+                .orderBy(desc(videos.score), desc(videos.scored_at)) // Tie-breaker
+                .limit(limit)
+                .offset(offset);
+        } catch (error) { console.error("Database Error (searchVideos):", error); return []; }
     },
-    ["search-videos"],
-    { revalidate: 300, tags: ["videos"] }
+    ["search-videos"], { revalidate: 300, tags: ["videos"] }
 );
 
 export async function getVideoById(id: string) {
-    try {
-        const result = await db.select().from(videos).where(eq(videos.id, id)).limit(1);
-        return result[0] || null;
-    } catch (error) {
-        console.error("Database Error (getVideoById):", error);
-        return null;
-    }
+    try { const result = await db.select().from(videos).where(eq(videos.id, id)).limit(1); return result[0] || null; }
+    catch (error) { console.error("Database Error (getVideoById):", error); return null; }
 }
 
 export const getVideosCount = unstable_cache(
     async (): Promise<number> => {
-        try {
-            const result = await db.select({ value: count() }).from(videos);
-            return result[0]?.value ?? 0;
-        } catch (error) {
-            console.error("Database Error (Video Count):", error);
-            return 0;
-        }
-    },
-    ["videos-count"],
-    { revalidate: 300, tags: ["videos"] }
+        try { const result = await db.select({ value: count() }).from(videos); return result[0]?.value ?? 0; }
+        catch (error) { console.error("Database Error (Video Count):", error); return 0; }
+    }, ["videos-count"], { revalidate: 300, tags: ["videos"] }
 );
 
-// 1. New Cached Function: Handles filtering by search query, tag, or both
 export const getFilteredVideos = unstable_cache(
-    async (query?: string, tag?: string, limit: number = 50): Promise<VideoCardType[]> => {
+    async (query?: string, tag?: string, limit: number = 6, offset: number = 0): Promise<VideoCardType[]> => {
         try {
             const conditions = [];
-
-            if (query) {
-                conditions.push(
-                    or(
-                        ilike(videos.title, `%${query}%`),
-                        ilike(videos.description, `%${query}%`)
-                    )
-                );
-            }
-
-            if (tag) {
-                conditions.push(arrayContains(videos.tags, [tag]));
-            }
+            if (query) { conditions.push(or(ilike(videos.title, `%${query}%`), ilike(videos.description, `%${query}%`))); }
+            if (tag) { conditions.push(arrayContains(videos.tags, [tag])); }
 
             return await db
                 .select({
-                    id: videos.id,
-                    title: videos.title,
-                    url: videos.url,
-                    thumbnail_url: videos.thumbnail_url,
-                    channel_title: videos.channel_title,
-                    published_at: videos.published_at,
-                    duration_seconds: videos.duration_seconds,
-                    score: videos.score,
+                    id: videos.id, title: videos.title, url: videos.url,
+                    thumbnail_url: videos.thumbnail_url, channel_title: videos.channel_title,
+                    published_at: videos.published_at, duration_seconds: videos.duration_seconds, score: videos.score,
                 })
                 .from(videos)
                 .where(conditions.length > 0 ? and(...conditions) : undefined)
-                .orderBy(desc(videos.score))
-                .limit(limit);
-        } catch (error) {
-            console.error("Database Error (getFilteredVideos):", error);
-            return [];
-        }
+                .orderBy(desc(videos.score), desc(videos.scored_at)) // Tie-breaker
+                .limit(limit)
+                .offset(offset);
+        } catch (error) { console.error("Database Error (getFilteredVideos):", error); return []; }
     },
-    ["filtered-videos"],
-    { revalidate: 300, tags: ["videos"] }
+    ["filtered-videos"], { revalidate: 300, tags: ["videos"] }
 );
 
-// 2. Elegant Router Function
-export async function getVideosFeed(query?: string, tag?: string, limit: number = 50): Promise<VideoCardType[]> {
-    if (query || tag) {
-        return await getFilteredVideos(query, tag, limit);
-    }
-    return await getTopVideos(limit);
+export async function getVideosFeed(query?: string, tag?: string, limit: number = 6, offset: number = 0): Promise<VideoCardType[]> {
+    if (query || tag) { return await getFilteredVideos(query, tag, limit, offset); }
+    return await getTopVideos(limit, offset);
 }
 
 export async function getOtherVideos(currentId: string, limit: number = 10): Promise<VideoCardType[]> {
     try {
         return await db
             .select({
-                id: videos.id,
-                title: videos.title,
-                url: videos.url,
-                thumbnail_url: videos.thumbnail_url,
-                channel_title: videos.channel_title,
-                published_at: videos.published_at,
-                duration_seconds: videos.duration_seconds,
-                score: videos.score,
+                id: videos.id, title: videos.title, url: videos.url,
+                thumbnail_url: videos.thumbnail_url, channel_title: videos.channel_title,
+                published_at: videos.published_at, duration_seconds: videos.duration_seconds, score: videos.score,
             })
             .from(videos)
-            .where(ne(videos.id, currentId)) // Exclude current video
-            .orderBy(desc(videos.score))
+            .where(ne(videos.id, currentId))
+            .orderBy(desc(videos.score), desc(videos.scored_at))
             .limit(limit);
-    } catch (error) {
-        console.error("Database Error (getOtherVideos):", error);
-        return [];
-    }
+    } catch (error) { console.error("Database Error (getOtherVideos):", error); return []; }
 }

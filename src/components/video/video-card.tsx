@@ -27,7 +27,7 @@ export function VideoCard({ video, index, query, basePath = "/video", isCarousel
             scroll={false}
             // Conditionally add w-[85%] and shrink-0 if it's in the carousel
             className={cn(
-                "group flex md:w-auto flex-col border-2 border-border bg-card shadow-[4px_4px_0px_0px_#1a1a1a] transition-all hover:border-primary/50 hover:shadow-[4px_4px_0px_0px_#00ff88] hover:-translate-x-1 hover:-translate-y-1",
+                "group flex md:w-auto h-full flex-col border-2 border-border bg-card shadow-[4px_4px_0px_0px_#1a1a1a] transition-all hover:border-primary/50 hover:shadow-[4px_4px_0px_0px_#00ff88] hover:-translate-x-1 hover:-translate-y-1",
                 isCarousel && "w-[85%] shrink-0"
             )}
         >

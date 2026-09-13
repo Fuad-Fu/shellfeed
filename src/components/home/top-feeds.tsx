@@ -30,24 +30,26 @@ export async function TopFeeds({ query = "" }: { query?: string }) {
 
     return (
         <div className="flex flex-col gap-12">
-            {news.length > 0 && (
+
+            {videos.length > 0 && (
                 <section className="mb-5">
                     <div className="mb-6 flex items-center justify-between border-b-2 border-border pb-3">
+
                         <div className="flex items-center gap-3">
-                            <Newspaper className="h-5 w-5 text-primary" />
+                            <Video className="h-5 w-5 text-primary" />
                             <h2 className="text-base font-extrabold uppercase text-foreground">
-                                {query ? `News Results` : "Top News"}
+                                {query ? `Video Results` : "Top Videos"}
                             </h2>
                         </div>
                         {!query && (
-                            <Link href="/news" className="flex items-center gap-2 border-2 border-border bg-card px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-dim hover:border-primary hover:text-primary transition-all shadow-[2px_2px_0px_0px_#1a1a1a] hover:shadow-[3px_3px_0px_0px_#00ff88]">
+                            <Link href="/video" className="flex items-center gap-2 border-2 border-border bg-card px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-dim hover:border-primary hover:text-primary transition-all shadow-[2px_2px_0px_0px_#1a1a1a] hover:shadow-[3px_3px_0px_0px_#00ff88]">
                                 View All
                             </Link>
                         )}
                     </div>
                     <div className="flex md:grid md:grid-cols-3 gap-6 overflow-x-auto no-scrollbar pb-4 md:pb-0">
-                        {news.map((article, index) => (
-                            <NewsCard key={article.id} article={article} index={index} query={query} isCarousel />
+                        {videos.map((video, index) => (
+                            <VideoCard key={video.id} video={video} index={index} isCarousel />
                         ))}
                     </div>
                 </section>
@@ -78,29 +80,30 @@ export async function TopFeeds({ query = "" }: { query?: string }) {
                 </section>
             )}
 
-            {videos.length > 0 && (
+            {news.length > 0 && (
                 <section className="mb-5">
                     <div className="mb-6 flex items-center justify-between border-b-2 border-border pb-3">
-
                         <div className="flex items-center gap-3">
-                            <Video className="h-5 w-5 text-primary" />
+                            <Newspaper className="h-5 w-5 text-primary" />
                             <h2 className="text-base font-extrabold uppercase text-foreground">
-                                {query ? `Video Results` : "Top Videos"}
+                                {query ? `News Results` : "Top News"}
                             </h2>
                         </div>
                         {!query && (
-                            <Link href="/video" className="flex items-center gap-2 border-2 border-border bg-card px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-dim hover:border-primary hover:text-primary transition-all shadow-[2px_2px_0px_0px_#1a1a1a] hover:shadow-[3px_3px_0px_0px_#00ff88]">
+                            <Link href="/news" className="flex items-center gap-2 border-2 border-border bg-card px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-dim hover:border-primary hover:text-primary transition-all shadow-[2px_2px_0px_0px_#1a1a1a] hover:shadow-[3px_3px_0px_0px_#00ff88]">
                                 View All
                             </Link>
                         )}
                     </div>
                     <div className="flex md:grid md:grid-cols-3 gap-6 overflow-x-auto no-scrollbar pb-4 md:pb-0">
-                        {videos.map((video, index) => (
-                            <VideoCard key={video.id} video={video} index={index} isCarousel />
+                        {news.map((article, index) => (
+                            <NewsCard key={article.id} article={article} index={index} query={query} isCarousel />
                         ))}
                     </div>
                 </section>
             )}
+
+
         </div>
     );
 }

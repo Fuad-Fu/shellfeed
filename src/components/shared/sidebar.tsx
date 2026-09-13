@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Newspaper, Video, type LucideIcon, Info, Terminal, Filter, HomeIcon, FileCode, Pen, Search, PenBox, Book } from "lucide-react";
+import { Newspaper, Video, type LucideIcon, Info, Terminal, Filter, HomeIcon, FileCode, Pen, Search, PenBox, Book, Bookmark } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Suspense } from "react";
 import { FeedSearch } from "../home/feed-search";
@@ -14,20 +14,23 @@ interface SidebarContentProps {
     onClick?: () => void;
 }
 
+
 interface NavItem {
-    slug: "" | "writeup" | "news" | "video";
+    slug: "" | "writeup" | "news" | "video" | "saved"; // <-- Add 'saved'
     label: string;
     icon: LucideIcon;
 }
 
+// Update categories array
 const categories: NavItem[] = [
     { slug: "", label: "Home", icon: HomeIcon },
     { slug: "news", label: "News", icon: Newspaper },
     { slug: "writeup", label: "Writeup", icon: FileCode },
     { slug: "video", label: "Videos", icon: Video },
+    { slug: "saved", label: "Saved", icon: Bookmark }, // <-- Add this line
 ];
 
-export function SidebarContent({ onClick}: SidebarContentProps) {
+export function SidebarContent({ onClick }: SidebarContentProps) {
     const pathname = usePathname();
     const searchParams = useSearchParams();
 

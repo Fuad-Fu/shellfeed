@@ -61,10 +61,10 @@ export function VideoCard({ video, index, query, basePath = "/video", isCarousel
                 </div>
                 <div className="absolute right-2 top-2 z-10 flex items-center gap-2">
                     <DismissButton id={video.id.toString()} />
-                    <SaveButton id={video.id.toString()} />
+                    <SaveButton id={video.id} type="video" />
                 </div>
                 <div className="absolute right-2 top-2 z-10">
-                    <SaveButton id={video.id} />
+                    <SaveButton id={video.id} type="video" />
                 </div>
 
             </div>

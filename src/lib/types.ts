@@ -88,3 +88,19 @@ export const VIDEO_TAGS = [
 ] as const;
 
 export type VideoTag = (typeof VIDEO_TAGS)[number];
+
+
+export type FeedItem = {
+    id: string;
+    type: "news" | "writeup" | "video";
+    title: string;
+    url: string;
+    image: string | null;
+    date: string | null;
+    score: number;
+    description?: string | null;
+    subtitle?: string | null;
+    channel_title?: string | null;
+    published_at?: string | null; // <-- Changed to string
+    duration_seconds?: number | null;
+};

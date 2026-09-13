@@ -1,13 +1,20 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 
+// 1. Define the new polymorphic type
+export interface FavoriteItem {
+    id: string;
+    type: "news" | "writeup" | "video";
+}
+
 export interface UserStateStore {
-    favorites: string[];
+    favorites: FavoriteItem[]; // <-- Changed to FavoriteItem[]
     read: string[];
     watched: string[];
     hidden: string[];
 
-    toggleFavorite: (id: string) => void;
+    // Pass 'type' to toggleFavorite
+    toggleFavorite: (id: string, type: "news" | "writeup" | "video") => void;
     markAsRead: (id: string) => void;
     markAsWatched: (id: string) => void;
     toggleHidden: (id: string) => void;
@@ -20,7 +27,7 @@ export interface UserStateStore {
     // --- ADD THESE ---
     showUnreadOnly: boolean;
     setShowUnreadOnly: (show: boolean) => void;
-
+    
     _hasHydrated: boolean;
     setHasHydrated: (state: boolean) => void;
 }
@@ -33,12 +40,17 @@ export const useUserStateStore = create<UserStateStore>()(
             watched: [],
             hidden: [],
 
-            toggleFavorite: (id) =>
-                set((state) => ({
-                    favorites: state.favorites.includes(id)
-                        ? state.favorites.filter((favId) => favId !== id)
-                        : [...state.favorites, id],
-                })),
+            toggleFavorite: (id, type) =>
+                set((state) => {
+                    // Check if the ID already exists in the array
+                    const exists = state.favorites.some((fav) => fav.id === id);
+                    if (exists) {
+                        // Remove it
+                        return { favorites: state.favorites.filter((fav) => fav.id !== id) };
+                    }
+                    // Add it with the type
+                    return { favorites: [...state.favorites, { id, type }] };
+                }),
 
             markAsRead: (id) =>
                 set((state) => ({
@@ -57,7 +69,8 @@ export const useUserStateStore = create<UserStateStore>()(
                         : [...state.hidden, id],
                 })),
 
-            isFavorite: (id) => get().favorites.includes(id),
+            // Update isFavorite to just check if the ID exists
+            isFavorite: (id) => get().favorites.some((fav) => fav.id === id),
             isRead: (id) => get().read.includes(id),
             isWatched: (id) => get().watched.includes(id),
             isHidden: (id) => get().hidden.includes(id),

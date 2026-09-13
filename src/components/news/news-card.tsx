@@ -57,13 +57,13 @@ export function NewsCard({ article, index, query, basePath = "/news", isCarousel
                 </div>
 
                 <div className="absolute right-2 top-2 z-10">
-                    <SaveButton id={article.id.toString()} />
+                    <SaveButton id={article.id.toString()} type="news" />
                 </div>
             </div>
 
             <div className="absolute right-2 top-2 z-10 flex items-center gap-2">
                 <DismissButton id={article.id.toString()} />
-                <SaveButton id={article.id.toString()} />
+                <SaveButton id={article.id.toString()} type="news" />
             </div>
 
             <div className="flex flex-1 flex-col p-5">

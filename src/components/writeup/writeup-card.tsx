@@ -55,13 +55,13 @@ export function WriteupCard({ writeup, index, query, basePath = "/writeup", isCa
                     {String(index + 1).padStart(2, "0")}
                 </div>
                 <div className="absolute right-2 top-2 z-10">
-                    <SaveButton id={writeup.id} />
+                    <SaveButton id={writeup.id} type="writeup" />
                 </div>
             </div>
 
             <div className="absolute right-2 top-2 z-10 flex items-center gap-2">
                 <DismissButton id={writeup.id.toString()} />
-                <SaveButton id={writeup.id.toString()} />
+                <SaveButton id={writeup.id} type="writeup" />
             </div>
 
             <div className="flex flex-1 flex-col p-5">

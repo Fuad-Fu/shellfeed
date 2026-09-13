@@ -1,12 +1,42 @@
 import { db } from "@/db";
 import { writeup, type WriteupType } from "./schema";
-import { desc, ilike, or, eq, count, and, arrayContains } from "drizzle-orm";
+import { desc, ilike, or, eq, count, and, arrayContains, gte } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
+import { shuffleArray } from "@/lib/utils";
 
 export type WriteupCardType = Pick<
     WriteupType,
     "id" | "title" | "url" | "cover_image" | "subtitle" | "pub_date" | "score"
 >;
+
+export const getRandomTopWriteup = unstable_cache(
+    async (): Promise<WriteupCardType[]> => {
+        try {
+            const pool = await db
+                .select({
+                    id: writeup.id,
+                    title: writeup.title,
+                    url: writeup.url,
+                    cover_image: writeup.cover_image,
+                    subtitle: writeup.subtitle,
+                    pub_date: writeup.pub_date,
+                    score: writeup.score,
+                })
+                .from(writeup)
+                .where(gte(writeup.score, 8.5)) 
+                .orderBy(desc(writeup.score), desc(writeup.scored_at))
+                .limit(10);
+            
+            return shuffleArray(pool).slice(0, 3);
+
+        } catch (error) {
+            console.error("Database Error (getTopWriteup):", error);
+            return [];
+        }
+    },
+    ["random-top-writeup"],
+    { revalidate: 300, tags: ["writeup"] }
+);
 
 export const getTopWriteup = unstable_cache(
     async (limit: number = 6, offset: number = 0): Promise<WriteupCardType[]> => {

@@ -90,7 +90,7 @@ export default function SavedPage() {
                                     } as unknown as VideoCardType;
                                     return (
                                         <div key={item.id} className={(videoItems.length!==1) ? "w-[85%] md:w-auto shrink-0 flex flex-col": "w-full shrink-0 flex flex-col"}>
-                                            <VideoCard video={videoItem} index={index} basePath="/video" />
+                                            <VideoCard video={videoItem} index={index}/>
                                         </div>
                                     );
                                 })}
@@ -113,7 +113,7 @@ export default function SavedPage() {
                                     const writeupItem = { ...item, cover_image: item.image, pub_date: item.date } as unknown as WriteupCardType;
                                     return (
                                         <div key={item.id} className={(writeupItems.length!==1) ? "w-[85%] md:w-auto shrink-0 flex flex-col": "w-full shrink-0 flex flex-col"}>
-                                            <WriteupCard writeup={writeupItem} index={index} basePath="/writeup" />
+                                            <WriteupCard writeup={writeupItem} index={index} />
                                         </div>
                                     );
                                 })}
@@ -135,7 +135,7 @@ export default function SavedPage() {
                                     const newsItem = { ...item, image_url: item.image } as unknown as ArticleCardType;
                                     return (
                                         <div key={item.id} className={(newsItems.length!==1) ? "w-[85%] md:w-auto shrink-0 flex flex-col": "w-full shrink-0 flex flex-col"}>
-                                            <NewsCard article={newsItem} index={index} basePath="/news" />
+                                            <NewsCard article={newsItem} index={index} />
                                         </div>
                                     );
                                 })}

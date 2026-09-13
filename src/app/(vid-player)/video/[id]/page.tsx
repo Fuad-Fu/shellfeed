@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { getVideoById, getOtherVideos } from "@/db/video/data";
 import { ExternalLink, Eye, Clock, ArrowLeft } from "lucide-react";
-import { WatchTracker } from "@/components/video/watch-tracker"; // <-- Import
+import { WatchTracker } from "@/components/video/watch-tracker";
 
 const formatDuration = (seconds: number | null) => {
     if (!seconds) return "";
@@ -21,10 +21,13 @@ const formatViews = (views: number | null) => {
 
 export default async function VideoPlayerPage({
     params,
+    searchParams,
 }: {
     params: Promise<{ id: string }>;
+    searchParams: Promise<{ from?: string }>;
 }) {
     const { id } = await params;
+    const { from } = await searchParams;
 
     const [video, otherVideos] = await Promise.all([
         getVideoById(id),
@@ -35,12 +38,21 @@ export default async function VideoPlayerPage({
         notFound();
     }
 
+    // Enforce 'en-US' to prevent SSR hydration mismatch errors
     const formattedDate = video.published_at
-        ? new Date(video.published_at).toLocaleDateString()
+        ? new Date(video.published_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
         : "";
+
+    const backHref = from || "/video";
 
     return (
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
+            
+            {/* Back to Feed Button */}
+            <Link href={backHref} className="flex w-fit items-center gap-2 text-xs uppercase tracking-widest text-dim transition-colors hover:text-primary">
+                <ArrowLeft className="h-4 w-4" />
+                Back to Feed
+            </Link>
 
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_360px]">
 
@@ -73,7 +85,11 @@ export default async function VideoPlayerPage({
                             <span className="flex items-center gap-1.5">
                                 <Eye className="h-3 w-3" /> {formatViews(video.view_count)} views
                             </span>
-                            
+                            {video.duration_seconds ? (
+                                <span className="flex items-center gap-1.5">
+                                    <Clock className="h-3 w-3" /> {formatDuration(video.duration_seconds)}
+                                </span>
+                            ) : null}
                             <span>· {formattedDate}</span>
                             <a
                                 href={video.url}
@@ -115,7 +131,7 @@ export default async function VideoPlayerPage({
                         {otherVideos.map((vid) => (
                             <Link
                                 key={vid.id}
-                                href={`/videos/${vid.id}`}
+                                href={`/video/${vid.id}?from=${backHref}`} // Keep them in the immersive layout
                                 className="group flex gap-3"
                             >
                                 {/* Thumbnail */}

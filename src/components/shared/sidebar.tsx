@@ -25,7 +25,7 @@ interface NavItem {
 const categories: NavItem[] = [
     { slug: "", label: "Home", icon: HomeIcon },
     { slug: "news", label: "News", icon: Newspaper },
-    { slug: "writeup", label: "Writeup", icon: FileCode },
+    { slug: "writeup", label: "Writeups", icon: FileCode },
     { slug: "video", label: "Videos", icon: Video },
     { slug: "saved", label: "Saved", icon: Bookmark }, // <-- Add this line
 ];

@@ -85,14 +85,14 @@ export function FeedLoader({
     };
 
     const renderCard = (item: FeedItemType, index: number) => {
-        if (type === "news") return <NewsCard article={item as ArticleCardType} index={index} query={query} basePath={basePath} />;
-        if (type === "writeup") return <WriteupCard writeup={item as WriteupCardType} index={index} query={query} basePath={basePath} />;
-        if (type === "video") return <VideoCard video={item as VideoCardType} index={index} query={query} basePath={basePath} />;
+        if (type === "news") return <NewsCard article={item as ArticleCardType} index={index} query={query}  />;
+        if (type === "writeup") return <WriteupCard writeup={item as WriteupCardType} index={index} query={query} />;
+        if (type === "video") return <VideoCard video={item as VideoCardType} index={index} query={query} />;
         return null;
     };
 
     return (
-        <div className="flex flex-col gap-6 px-2">
+        <div className="flex flex-col gap-6 md:px-2">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {visibleItems.map((item, index) => (
                     // 3. Use item.id for the DOM ID so we can scroll to it perfectly

@@ -1,17 +1,18 @@
-import { ArrowRight, FileCode, Flame, Newspaper, Video } from "lucide-react";
+import { FileCode, Flame, Newspaper, Video } from "lucide-react";
 import Link from "next/link";
-import { getTopFeeds, searchArticles } from "@/db/news/data";
-import { getTopWriteup, searchWriteup } from "@/db/writeup/data";
-import { getTopVideos, searchVideos } from "@/db/video/data";
+import { getRandomTopFeeds, searchArticles } from "@/db/news/data";
+import { getRandomTopWriteup, searchWriteup } from "@/db/writeup/data";
+import { getRandomTopVideos, searchVideos } from "@/db/video/data";
 import { NewsCard } from "@/components/news/news-card";
 import { WriteupCard } from "@/components/writeup/writeup-card";
 import { VideoCard } from "@/components/video/video-card";
 
 export async function TopFeeds({ query = "" }: { query?: string }) {
+    // 1. If searching, fetch 3 search results. Otherwise, fetch the cached random 3.
     const [news, writeups, videos] = await Promise.all([
-        query ? searchArticles(query, 3) : getTopFeeds(3),
-        query ? searchWriteup(query, 3) : getTopWriteup(3),
-        query ? searchVideos(query, 3) : getTopVideos(3),
+        query ? searchArticles(query, 3) : getRandomTopFeeds(),
+        query ? searchWriteup(query, 3) : getRandomTopWriteup(),
+        query ? searchVideos(query, 3) : getRandomTopVideos(),
     ]);
 
     if (query && news.length === 0 && writeups.length === 0 && videos.length === 0) {
@@ -30,11 +31,9 @@ export async function TopFeeds({ query = "" }: { query?: string }) {
 
     return (
         <div className="flex flex-col gap-12">
-
             {videos.length > 0 && (
                 <section className="mb-5">
                     <div className="mb-6 flex items-center justify-between border-b-2 border-border pb-3">
-
                         <div className="flex items-center gap-3">
                             <Video className="h-5 w-5 text-primary" />
                             <h2 className="text-base font-extrabold uppercase text-foreground">
@@ -57,9 +56,7 @@ export async function TopFeeds({ query = "" }: { query?: string }) {
 
             {writeups.length > 0 && (
                 <section className="mb-5">
-                    {/* Neubrutalist Header */}
                     <div className="mb-6 flex items-center justify-between border-b-2 border-border pb-3">
-
                         <div className="flex items-center gap-3">
                             <FileCode className="h-5 w-5 text-primary" />
                             <h2 className="text-base font-extrabold uppercase text-foreground">
@@ -102,8 +99,6 @@ export async function TopFeeds({ query = "" }: { query?: string }) {
                     </div>
                 </section>
             )}
-
-
         </div>
     );
 }

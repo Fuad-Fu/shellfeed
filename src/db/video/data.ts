@@ -1,12 +1,32 @@
 import { db } from "@/db";
 import { videos, type Video } from "./schema";
-import { desc, ilike, or, eq, count, ne, and, arrayContains } from "drizzle-orm";
+import { desc, ilike, or, eq, count, ne, and, arrayContains, gte } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
+import { shuffleArray } from "@/lib/utils";
 
 export type VideoCardType = Pick<
     Video,
     "id" | "title" | "url" | "thumbnail_url" | "channel_title" | "published_at" | "score" | "duration_seconds"
 >;
+export const getRandomTopVideos = unstable_cache(
+    async (): Promise<VideoCardType[]> => {
+        try {
+            const pool = await db
+                .select({
+                    id: videos.id, title: videos.title, url: videos.url,
+                    thumbnail_url: videos.thumbnail_url, channel_title: videos.channel_title,
+                    published_at: videos.published_at, duration_seconds: videos.duration_seconds, score: videos.score,
+                })
+                .from(videos)
+                .where(gte(videos.score, 8))
+                .orderBy(desc(videos.score), desc(videos.scored_at)) // Tie-breaker
+                .limit(10);
+            return shuffleArray(pool).slice(0, 3);
+            
+        } catch (error) { console.error("Database Error (getTopVideos):", error); return []; }
+    },
+    ["random-top-videos"], { revalidate: 300, tags: ["videos"] }
+);
 
 export const getTopVideos = unstable_cache(
     async (limit: number = 6, offset: number = 0): Promise<VideoCardType[]> => {

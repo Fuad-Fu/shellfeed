@@ -1,12 +1,41 @@
 import { db } from "@/db";
 import { articles, type Article } from "@/db/news/schema";
-import { desc, ilike, or, eq, count, and, sql } from "drizzle-orm";
+import { shuffleArray } from "@/lib/utils";
+import { desc, ilike, or, eq, count, and, sql, gte } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 
 export type ArticleCardType = Pick<
     Article,
     "id" | "title" | "url" | "image_url" | "description" | "date" | "score"
 >;
+
+export const getRandomTopFeeds = unstable_cache(
+    async (): Promise<ArticleCardType[]> => {
+        try {
+            const pool = await db
+                .select({
+                    id: articles.id,
+                    title: articles.title,
+                    url: articles.url,
+                    image_url: articles.image_url,
+                    description: articles.description,
+                    date: articles.date,
+                    score: articles.score,
+                })
+                .from(articles)
+                .where(gte(articles.score, 9.0))
+                .orderBy(desc(articles.score), desc(articles.scored_at))
+                .limit(10);
+
+            return shuffleArray(pool).slice(0, 3);
+        } catch (error) {
+            console.error("Database Error:", error);
+            return [];
+        }
+    },
+    ["random-top-news"],
+    { revalidate: 300, tags: ["articles"] }
+);
 
 export const getTopFeeds = unstable_cache(
     async (limit: number = 3, offset: number = 0): Promise<ArticleCardType[]> => {
@@ -30,7 +59,7 @@ export const getTopFeeds = unstable_cache(
             return [];
         }
     },
-    ["top-feeds"],
+    ["top-news"],
     { revalidate: 300, tags: ["articles"] }
 );
 

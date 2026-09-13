@@ -1,7 +1,5 @@
-import { Suspense } from "react";
-import Hero from "@/components/shared/hero";
 import { TopFeeds } from "@/components/home/top-feeds";
-import { TopFeedsSkeleton } from "@/components/shared/feed-skeleton";
+import Hero from "@/components/shared/hero";
 
 export const revalidate = 300;
 
@@ -15,10 +13,8 @@ export default async function Home({
 
   return (
     <div className="flex flex-col">
-      <Hero/>
-      <Suspense fallback={<TopFeedsSkeleton />}>
-        <TopFeeds query={query} />
-      </Suspense>
+      <Hero />
+      <TopFeeds query={query} />
     </div>
   );
 }

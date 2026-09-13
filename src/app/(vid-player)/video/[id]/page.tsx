@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { getVideoById, getOtherVideos } from "@/db/video/data";
 import { ExternalLink, Eye, Clock, ArrowLeft } from "lucide-react";
+import { WatchTracker } from "@/components/video/watch-tracker"; // <-- Import
 
 const formatDuration = (seconds: number | null) => {
     if (!seconds) return "";
@@ -45,6 +46,9 @@ export default async function VideoPlayerPage({
 
                 {/* MAIN COLUMN: Player & Details */}
                 <div className="flex flex-col gap-6">
+                    {/* 1. Add the Watch Tracker here! */}
+                    <WatchTracker id={video.id} />
+
                     {/* Video Player */}
                     <div className="relative aspect-video w-full overflow-hidden border border-border bg-black">
                         <iframe

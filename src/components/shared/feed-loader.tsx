@@ -8,6 +8,7 @@ import { VideoCard } from "@/components/video/video-card";
 import { ArticleCardType } from "@/db/news/data";
 import { WriteupCardType } from "@/db/writeup/data";
 import { VideoCardType } from "@/db/video/data";
+import { useUserStateStore } from "@/stores/user-state-store";
 
 type FeedItemType = ArticleCardType | WriteupCardType | VideoCardType;
 
@@ -29,40 +30,52 @@ export function FeedLoader({
     query,
     basePath,
 }: FeedLoaderProps) {
-    // 1. If initialItems has 7, we know there's more. We slice off the 7th item.
     const hasMoreInitially = initialItems.length > INITIAL_PAGE_SIZE;
     const [items, setItems] = useState<FeedItemType[]>(initialItems.slice(0, INITIAL_PAGE_SIZE));
     const [isLoading, setIsLoading] = useState(false);
     const [hasMore, setHasMore] = useState(hasMoreInitially);
 
+    const readItems = useUserStateStore((state) => state.read);
+    const watchedItems = useUserStateStore((state) => state.watched);
+    const hiddenItems = useUserStateStore((state) => state.hidden);
+    const showUnreadOnly = useUserStateStore((state) => state.showUnreadOnly);
+    const hasHydrated = useUserStateStore((state) => state._hasHydrated);
+
+    const readOrWatchedIds = type === "video" ? watchedItems : readItems;
+
+    const visibleItems = hasHydrated
+        ? items.filter(item => {
+            const isDismissed = hiddenItems.includes(item.id);
+            const isReadOrWatched = readOrWatchedIds.includes(item.id);
+
+            if (isDismissed) return false;
+            if (showUnreadOnly && isReadOrWatched) return false;
+
+            return true;
+        })
+        : items;
+
     const handleLoadMore = async () => {
         setIsLoading(true);
-
         try {
-            // 2. Fetch 4 items (3 + 1)
             const fetched = await fetchMore(items.length);
-
-            // 3. If we got 4 items, there's another page after this one.
             const hasMoreNow = fetched.length > LOAD_MORE_PAGE_SIZE;
-
-            // 4. Slice off the 4th item so we only display exactly 3 new ones.
             const newItems = hasMoreNow ? fetched.slice(0, LOAD_MORE_PAGE_SIZE) : fetched;
 
             if (newItems.length > 0) {
                 setItems((prev) => [...prev, ...newItems]);
-
-                // 5. Scroll to the new items smoothly (center prevents weird jumping)
+                
+                // 1. Get the ID of the first newly loaded item
+                const firstNewItemId = newItems[0].id;
+                
                 setTimeout(() => {
-                    const firstNewItemIndex = items.length; // items.length is still the old length here
-                    const newCardElement = document.getElementById(`feed-card-${firstNewItemIndex}`);
-
+                    // 2. Find the DOM element by the item's UUID
+                    const newCardElement = document.getElementById(`card-${firstNewItemId}`);
                     if (newCardElement) {
-                        // Changed block to "center" for smoother UX
-                        newCardElement.scrollIntoView({ behavior: "smooth", block: "center" });
+                        newCardElement.scrollIntoView({ behavior: "smooth"});
                     }
                 }, 100);
             }
-
             setHasMore(hasMoreNow);
         } catch (error) {
             console.error("Failed to load more:", error);
@@ -79,16 +92,17 @@ export function FeedLoader({
     };
 
     return (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-6 px-2">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {items.map((item, index) => (
-                    <div key={item.id} id={`feed-card-${index}`}>
+                {visibleItems.map((item, index) => (
+                    // 3. Use item.id for the DOM ID so we can scroll to it perfectly
+                    <div key={item.id} id={`card-${item.id}`}>
                         {renderCard(item, index)}
                     </div>
                 ))}
             </div>
 
-            <div className="mt-8 flex justify-center">
+            <div className="my-5 flex justify-center">
                 {hasMore ? (
                     <button
                         onClick={handleLoadMore}
@@ -105,7 +119,7 @@ export function FeedLoader({
                     </button>
                 ) : (
                     <div className="border-2 border-dashed border-border px-6 py-3 text-xs font-mono text-muted-foreground">
-            // END_OF_FEED
+                        // END_OF_FEED
                     </div>
                 )}
             </div>

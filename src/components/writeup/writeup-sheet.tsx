@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react"; // <-- Import useEffect
 import { useQuery } from "@tanstack/react-query";
 import {
     Sheet,
@@ -15,6 +15,7 @@ import { ArticleContentSkeleton } from "../shared/feed-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ExternalLink } from "lucide-react";
 import Image from "next/image";
+import { useUserStateStore } from "@/stores/user-state-store"; // <-- Import Zustand store
 
 const fetchWriteup = async (id: string) => {
     const res = await fetch(`/api/writeup/${id}`);
@@ -35,6 +36,17 @@ function SheetLogic() {
         queryFn: () => fetchWriteup(writeupId!),
         enabled: isOpen,
     });
+
+    // 1. Get markAsRead and hydration status from Zustand
+    const markAsRead = useUserStateStore((state) => state.markAsRead);
+    const hasHydrated = useUserStateStore((state) => state._hasHydrated);
+
+    // 2. Auto-mark as read when the writeup data loads
+    useEffect(() => {
+        if (hasHydrated && writeup) {
+            markAsRead(writeup.id);
+        }
+    }, [hasHydrated, writeup, markAsRead]);
 
     const handleOpenChange = (open: boolean) => {
         if (!open) {

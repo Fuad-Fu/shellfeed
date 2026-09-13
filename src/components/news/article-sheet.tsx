@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
     Sheet,
@@ -15,6 +15,7 @@ import { type Article } from "@/db/news/schema";
 import { ExternalLink } from "lucide-react";
 import { ArticleContentSkeleton } from "../shared/feed-skeleton";
 import { Skeleton } from "../ui/skeleton";
+import { useUserStateStore } from "@/stores/user-state-store";
 
 
 const fetchArticle = async (id: string): Promise<Article> => {
@@ -44,6 +45,16 @@ function SheetLogic() {
             router.replace(`${pathname}?${params.toString()}`, { scroll: false });
         }
     };
+
+    const markAsRead = useUserStateStore((state) => state.markAsRead);
+    const hasHydrated = useUserStateStore((state) => state._hasHydrated);
+
+    // 2. Auto-mark as read when article loads
+    useEffect(() => {
+        if (hasHydrated && article) {
+            markAsRead(article.id);
+        }
+    }, [hasHydrated, article, markAsRead]);
 
     return (
         <Sheet open={!!nid} onOpenChange={handleOpenChange}>

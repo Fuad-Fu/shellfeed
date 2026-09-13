@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { VideoGrid } from "@/components/video/video-grid";
 import { MobileTagFilter } from "@/components/shared/Popover-filter";
 import { VIDEO_TAGS } from "@/lib/types";
+import { UnreadToggle } from "@/components/shared/unread-toggle";
 
 export const revalidate = 300;
 
@@ -18,10 +19,16 @@ export default async function VideoPage({
 
     return (
         <div className="flex flex-col">
-            <div className="hidden sticky top-0 z-20 -mx-2 mb-6 md:flex items-center gap-2 border-b border-border bg-background/95 backdrop-blur-sm px-4 py-4">
-                <h1 className="text-lg md:text-xl font-bold uppercase tracking-tight text-foreground">
-                    <span className="text-primary">~/</span> videos
-                </h1>
+            <div className="md:sticky md:top-0 md:z-20 md:mb-6 flex items-center justify-between border-b border-border/50 bg-background/80 backdrop-blur-md py-4">
+
+                <div className="flex items-center gap-2">
+                    <h1 className="text-base md:text-xl font-bold uppercase tracking-tight text-foreground">
+                        <span className="text-primary">~/</span> videos
+                    </h1>
+                    <span className="hidden sm:inline-block h-5 w-0.5 bg-primary/70 animate-pulse"></span>
+                </div>
+
+                <UnreadToggle />
             </div>
 
             <Suspense fallback={null}>

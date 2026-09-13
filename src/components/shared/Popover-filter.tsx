@@ -34,7 +34,7 @@ export function MobileTagFilter({ tags, basePath }: MobileTagFilterProps) {
     const restTags = tags.slice(3);
 
     return (
-        <div className="md:hidden mb-6 -mx-1 sticky top-0 z-20 border-b border-border py-4 bg-background/95 backdrop-blur-sm">
+        <div className="md:hidden mb-6 px-2.5 sticky top-0 z-20 border-b border-border py-4 bg-background/95 backdrop-blur-sm">
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
                 <span className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-dim shrink-0 pr-2 border-r border-border">
                     <Filter className="h-3 w-3 text-primary" /> Filter:

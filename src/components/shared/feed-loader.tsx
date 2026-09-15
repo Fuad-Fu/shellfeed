@@ -8,7 +8,7 @@ import { VideoCard } from "@/components/video/video-card";
 import { ArticleCardType } from "@/db/news/data";
 import { WriteupCardType } from "@/db/writeup/data";
 import { VideoCardType } from "@/db/video/data";
-import { useUserStateStore } from "@/stores/user-state-store";
+import { useUserStateStore } from "@/stores/feed-state-store";
 
 type FeedItemType = ArticleCardType | WriteupCardType | VideoCardType;
 
@@ -27,8 +27,6 @@ export function FeedLoader({
     type,
     initialItems,
     fetchMore,
-    query,
-    basePath,
 }: FeedLoaderProps) {
     const hasMoreInitially = initialItems.length > INITIAL_PAGE_SIZE;
     const [items, setItems] = useState<FeedItemType[]>(initialItems.slice(0, INITIAL_PAGE_SIZE));
@@ -65,11 +63,11 @@ export function FeedLoader({
             if (newItems.length > 0) {
                 setItems((prev) => [...prev, ...newItems]);
                 
-                // 1. Get the ID of the first newly loaded item
+                
                 const firstNewItemId = newItems[0].id;
                 
                 setTimeout(() => {
-                    // 2. Find the DOM element by the item's UUID
+                    
                     const newCardElement = document.getElementById(`card-${firstNewItemId}`);
                     if (newCardElement) {
                         newCardElement.scrollIntoView({ behavior: "smooth"});
@@ -84,20 +82,20 @@ export function FeedLoader({
         }
     };
 
-    const renderCard = (item: FeedItemType, index: number) => {
-        if (type === "news") return <NewsCard article={item as ArticleCardType} index={index} query={query}  />;
-        if (type === "writeup") return <WriteupCard writeup={item as WriteupCardType} index={index} query={query} />;
-        if (type === "video") return <VideoCard video={item as VideoCardType} index={index} query={query} />;
+    const renderCard = (item: FeedItemType) => {
+        if (type === "news") return <NewsCard article={item as ArticleCardType}  />;
+        if (type === "writeup") return <WriteupCard writeup={item as WriteupCardType}/>;
+        if (type === "video") return <VideoCard video={item as VideoCardType} />;
         return null;
     };
 
     return (
         <div className="flex flex-col gap-6 md:px-2">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {visibleItems.map((item, index) => (
-                    // 3. Use item.id for the DOM ID so we can scroll to it perfectly
+                {visibleItems.map((item) => (
+                    
                     <div key={item.id} id={`card-${item.id}`}>
-                        {renderCard(item, index)}
+                        {renderCard(item)}
                     </div>
                 ))}
             </div>
@@ -119,7 +117,7 @@ export function FeedLoader({
                     </button>
                 ) : (
                     <div className="border-2 border-dashed border-border px-6 py-3 text-xs font-mono text-muted-foreground">
-                        // END_OF_FEED
+                        
                     </div>
                 )}
             </div>

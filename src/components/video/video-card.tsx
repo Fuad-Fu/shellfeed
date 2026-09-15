@@ -5,19 +5,17 @@ import Image from "next/image";
 import { type VideoCardType } from "@/db/video/data";
 import { cn } from "@/lib/utils";
 import { SaveButton } from "@/components/shared/save-button";
-import { useUserStateStore } from "@/stores/user-state-store";
+import { useUserStateStore } from "@/stores/feed-state-store";
 import { CheckCheck } from "lucide-react";
 import { DismissButton } from "../shared/dismiss-button";
 import { usePathname } from "next/navigation";
 
 interface VideoCardProps {
     video: VideoCardType;
-    index: number;
-    query?: string;
     isCarousel?: boolean;
 }
 
-export function VideoCard({ video, index, isCarousel = false }: VideoCardProps) {
+export function VideoCard({ video, isCarousel = false }: VideoCardProps) {
     const pathname = usePathname();
 
     // Pass the current path as ?from=/ so the player page can route us back

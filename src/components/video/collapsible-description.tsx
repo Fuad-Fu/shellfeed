@@ -20,10 +20,6 @@ export function CollapsibleDescription({ description }: { description?: string |
         <div className="border-l-2 border-border pl-4">
             <h3 className="mb-2 text-[0.65rem] font-bold uppercase tracking-widest text-muted-foreground">Description</h3>
 
-            {/* 
-        Use line-clamp-3 when closed to truncate the text. 
-        Remove the clamp when open to reveal the full text. 
-      */}
             <p
                 className={cn(
                     "text-sm leading-relaxed text-dim whitespace-pre-line transition-all duration-300",
@@ -33,7 +29,6 @@ export function CollapsibleDescription({ description }: { description?: string |
                 {description}
             </p>
 
-            {/* The Neubrutalist Toggle Button */}
             <button
                 onClick={() => setIsOpen(!isOpen)}
                 className="mt-2 flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-primary hover:underline"

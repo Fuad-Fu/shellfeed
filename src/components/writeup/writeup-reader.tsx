@@ -1,6 +1,7 @@
 "use client";
 
-import ReactMarkdown from "react-markdown";
+import type React from "react";
+import ReactMarkdown, { type Components } from "react-markdown";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { ExternalLink } from "lucide-react";
@@ -14,28 +15,26 @@ export type WriteupBlock =
     | { type: "list"; items: string[]; ordered: boolean }
     | { type: "image"; src: string; alt: string };
 
-
-const sharedMarkdownComponents = {
-    a: ({ node, ...props }: any) => (
+const sharedMarkdownComponents: Components = {
+    a: (props) => (
         <a
+            href={props.href}
             className="text-primary underline transition-colors inline-flex items-center gap-1"
             target="_blank"
             rel="noopener noreferrer"
-            {...props}
         >
             {props.children}
             <ExternalLink className="h-3 w-3" />
         </a>
     ),
-    strong: ({ node, ...props }: any) => <strong className="font-bold text-foreground" {...props} />,
-    em: ({ node, ...props }: any) => <em className="text-dim italic" {...props} />,
+    strong: (props) => <strong className="font-bold text-foreground">{props.children}</strong>,
+    em: (props) => <em className="text-dim italic">{props.children}</em>,
 };
-
 
 function CodeBlock({ content, language }: { content: string; language: string }) {
     return (
         <div className="my-4 border border-border bg-[#1e1e1e] overflow-hidden">
-            {/* Terminal Header */}
+            
             <div className="flex items-center gap-1.5 border-b border-border bg-black/30 px-4 py-2">
                 <span className="h-2.5 w-2.5 rounded-full bg-destructive/80"></span>
                 <span className="h-2.5 w-2.5 rounded-full bg-warning/80"></span>
@@ -47,7 +46,6 @@ function CodeBlock({ content, language }: { content: string; language: string })
                 )}
             </div>
 
-            {/* The Clean Syntax Highlighter */}
             <SyntaxHighlighter
                 language={language || "bash"}
                 style={vscDarkPlus}
@@ -66,7 +64,6 @@ function CodeBlock({ content, language }: { content: string; language: string })
     );
 }
 
-// 3. Main Component
 export function WriteupReader({ content }: { content: WriteupBlock[] }) {
     return (
         <div className="flex flex-col gap-6">

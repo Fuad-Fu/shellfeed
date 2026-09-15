@@ -4,10 +4,10 @@ import { getArticleById } from "@/db/news/data";
 import { ArticleReader } from "@/components/news/article-reader";
 import { ReadTracker } from "@/components/news/read-tracker";
 import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ContentBlock } from "@/lib/types"; 
 
 export const dynamic = "force-dynamic";
 
-// Safe date formatter to prevent hydration mismatch
 const formatDate = (dateStr?: string | null) => {
     if (!dateStr) return "N/A";
     try {
@@ -47,7 +47,6 @@ export default async function NewsArticlePage({
                 Back to Feed
             </Link>
 
-
             <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 py-4 md:py-12">
 
                 <ReadTracker id={article.id} />
@@ -82,9 +81,10 @@ export default async function NewsArticlePage({
                     </h1>
                 </div>
 
-                {/* 4. Article Body */}
+                
                 <div className="pb-16">
-                    <ArticleReader content={article.content_blocks as any} />
+
+                    <ArticleReader content={article.content_blocks as unknown as ContentBlock[]} />
                 </div>
             </div>
         </div>

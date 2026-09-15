@@ -4,7 +4,7 @@ export const rawVideos = pgTable("raw_videos", {
     id: uuid("id").primaryKey().defaultRandom(),
     video_id: text("video_id").notNull().unique(),
     title: text("title"),
-    tags: text("tags").array().notNull().default([]), // <-- ADDED
+    tags: text("tags").array().notNull().default([]), 
 });
 
 export const videos = pgTable("videos", {
@@ -24,7 +24,7 @@ export const videos = pgTable("videos", {
     scored_at: timestamp("scored_at", { withTimezone: true }).defaultNow().notNull(),
     is_watched: boolean("is_watched").default(false).notNull(),
     is_favorite: boolean("is_favorite").default(false).notNull(),
-    tags: text("tags").array().notNull().default([]), // <-- ADDED
+    tags: text("tags").array().notNull().default([]), 
 });
 
 export type Video = typeof videos.$inferSelect;

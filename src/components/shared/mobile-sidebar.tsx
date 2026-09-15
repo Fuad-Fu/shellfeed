@@ -1,22 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { Menu } from "lucide-react";
 import {
     Sheet,
     SheetContent,
     SheetTrigger,
-    SheetHeader,
-    SheetTitle,
 } from "@/components/ui/sheet";
 import { SidebarContent } from "./sidebar";
 import { Button } from "@/components/ui/button";
-import { CategoryCounts } from "@/lib/types";
 
-interface MobileSidebarProps{
-    counts: CategoryCounts;
-}
-export function MobileSidebar({counts}: MobileSidebarProps) {
+
+export function MobileSidebar() {
     const [open, setOpen] = useState(false);
 
     return (
@@ -30,7 +25,10 @@ export function MobileSidebar({counts}: MobileSidebarProps) {
             </SheetTrigger>
 
             <SheetContent side="right" className="w-64 border-border bg-sidebar p-0">
-                <SidebarContent counts={counts}  onClick={()=>setOpen(false)} />
+
+                <Suspense fallback={<div className="p-4 text-xs text-dim">Loading...</div>}>
+                    <SidebarContent onClick={() => setOpen(false)} />
+                </Suspense>
             </SheetContent>
         </Sheet>
     );

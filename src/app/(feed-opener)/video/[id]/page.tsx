@@ -2,9 +2,9 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { getVideoById, getOtherVideos } from "@/db/video/data";
-import { ExternalLink, Eye, Clock, ArrowLeft, Terminal } from "lucide-react";
+import { ExternalLink, Eye, ArrowLeft, Terminal } from "lucide-react";
 import { WatchTracker } from "@/components/video/watch-tracker";
-import { CurtainReveal } from "@/components/video/curtain-reveal"; // <-- Import the new component
+import { CurtainReveal } from "@/components/video/curtain-reveal";
 import { CollapsibleDescription } from "@/components/video/collapsible-description";
 
 const formatDuration = (seconds: number | null) => {
@@ -79,7 +79,7 @@ export default async function VideoPlayerPage({
                             className="absolute inset-0 h-full w-full"
                         />
                     </div>
-                    {/* Title & Metadata */}
+                    
                     <div className="flex flex-col gap-6 border-b-2 border-border pb-6">
                         <h1 className="text-base md:text-xl font-bold font-sans leading-snug tracking-tighter text-foreground">
                             {video.title}
@@ -133,7 +133,7 @@ export default async function VideoPlayerPage({
                                     href={`/video/${vid.id}?from=${backHref}`}
                                     className="group flex gap-3 border-2 border-transparent p-1 transition-all hover:border-border hover:bg-card hover:shadow-[2px_2px_0px_0px_#1a1a1a]"
                                 >
-                                    {/* Thumbnail */}
+                                    
                                     <div className="relative h-20 w-36 shrink-0 overflow-hidden border-2 border-border bg-muted/20">
                                         {vid.thumbnail_url ? (
                                             <Image
@@ -149,7 +149,7 @@ export default async function VideoPlayerPage({
                                                 <span className="text-[0.6rem] text-muted-foreground">No Image</span>
                                             </div>
                                         )}
-                                        {/* Duration badge overlay */}
+                                        
                                         {vid.duration_seconds ? (
                                             <span className="absolute bottom-1 right-1 px-1 py-0.5 font-mono text-[0.6rem] text-primary">
                                                 {formatDuration(vid.duration_seconds)}
@@ -157,7 +157,7 @@ export default async function VideoPlayerPage({
                                         ) : null}
                                     </div>
 
-                                    {/* Details */}
+                                    
                                     <div className="flex flex-col gap-1 pt-1">
                                         <h3 className="line-clamp-2 text-sm leading-snug text-foreground transition-colors group-hover:text-primary">
                                             {vid.title}

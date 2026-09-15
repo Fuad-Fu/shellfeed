@@ -17,7 +17,7 @@ export function MobileTagFilter({ tags, basePath }: MobileTagFilterProps) {
 
     const activeTag = searchParams.get("tag") || "All";
 
-    // Helper to preserve search query when changing tags
+    
     const buildHref = (tag: string) => {
         const params = new URLSearchParams(searchParams.toString());
         if (tag === "All") {
@@ -29,7 +29,7 @@ export function MobileTagFilter({ tags, basePath }: MobileTagFilterProps) {
         return `${basePath}${queryString ? `?${queryString}` : ""}`;
     };
 
-    // Split tags: show top 3 inline, hide the rest in the popover
+    
     const topTags = tags.slice(0, 3);
     const restTags = tags.slice(3);
 
@@ -73,7 +73,7 @@ export function MobileTagFilter({ tags, basePath }: MobileTagFilterProps) {
                 )}
             </div>
 
-            {/* Expandable Popover Panel */}
+            
             {isOpen && (
                 <div className="mt-3 border-2 border-border bg-card p-3 shadow-[4px_4px_0px_0px_#1a1a1a]">
                     <div className="flex flex-wrap gap-2">
@@ -81,7 +81,7 @@ export function MobileTagFilter({ tags, basePath }: MobileTagFilterProps) {
                             <Link
                                 key={tag}
                                 href={buildHref(tag)}
-                                onClick={() => setIsOpen(false)} // Close popover on click
+                                onClick={() => setIsOpen(false)} 
                                 className={cn(
                                     "border px-2 py-1 text-[0.65rem] font-bold uppercase tracking-wide transition-colors",
                                     activeTag === tag ? "bg-primary-dim text-foreground border-primary" : "text-dim border-border hover:text-foreground hover:border-white/50"

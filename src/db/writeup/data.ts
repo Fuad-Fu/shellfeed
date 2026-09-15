@@ -1,6 +1,6 @@
 import { db } from "@/db";
 import { writeup, type WriteupType } from "./schema";
-import { desc, ilike, or, eq, count, and, arrayContains, gte } from "drizzle-orm";
+import { desc, ilike, or, eq, and, arrayContains, gte } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import { shuffleArray } from "@/lib/utils";
 
@@ -52,10 +52,10 @@ export const getTopWriteup = unstable_cache(
                     score: writeup.score,
                 })
                 .from(writeup)
-                // Added tie-breaker for stable pagination
+                
                 .orderBy(desc(writeup.score), desc(writeup.scored_at))
                 .limit(limit)
-                .offset(offset); // <-- ADDED OFFSET
+                .offset(offset); 
         } catch (error) {
             console.error("Database Error (getTopWriteup):", error);
             return [];
@@ -85,10 +85,10 @@ export const searchWriteup = unstable_cache(
                         ilike(writeup.subtitle, `%${query}%`)
                     )
                 )
-                // Added tie-breaker for stable pagination
+                
                 .orderBy(desc(writeup.score), desc(writeup.scored_at))
                 .limit(limit)
-                .offset(offset); // <-- ADDED OFFSET
+                .offset(offset); 
         } catch (error) {
             console.error("Database Error (searchWriteup):", error);
             return [];
@@ -111,20 +111,6 @@ export async function getWriteupById(id: string) {
         return null;
     }
 }
-
-export const getWriteupCount = unstable_cache(
-    async (): Promise<number> => {
-        try {
-            const result = await db.select({ value: count() }).from(writeup);
-            return result[0]?.value ?? 0;
-        } catch (error) {
-            console.error("Database Error (Writeup Count):", error);
-            return 0;
-        }
-    },
-    ["writeup-count"],
-    { revalidate: 300, tags: ["writeup"] }
-);
 
 export const getFilteredWriteup = unstable_cache(
     async (query?: string, tag?: string, limit: number = 6, offset: number = 0): Promise<WriteupCardType[]> => {
@@ -156,10 +142,10 @@ export const getFilteredWriteup = unstable_cache(
                 })
                 .from(writeup)
                 .where(conditions.length > 0 ? and(...conditions) : undefined)
-                // Added tie-breaker for stable pagination
+                
                 .orderBy(desc(writeup.score), desc(writeup.scored_at))
                 .limit(limit)
-                .offset(offset); // <-- ADDED OFFSET
+                .offset(offset); 
         } catch (error) {
             console.error("Database Error (getFilteredWriteup):", error);
             return [];
@@ -169,7 +155,7 @@ export const getFilteredWriteup = unstable_cache(
     { revalidate: 300, tags: ["writeup"] }
 );
 
-// Router Function
+
 export async function getWriteupFeed(query?: string, tag?: string, limit: number = 6, offset: number = 0): Promise<WriteupCardType[]> {
     if (query || tag) {
         return await getFilteredWriteup(query, tag, limit, offset);

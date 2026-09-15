@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { NewsGrid } from "@/components/news/news-grid";
 import { MobileTagFilter } from "@/components/shared/Popover-filter";
-import { UnreadToggle } from "@/components/shared/unread-toggle"; // <-- Import
+import { UnreadToggle } from "@/components/shared/unread-toggle";
 import { NEWS_TAGS } from "@/lib/types";
 
 export const revalidate = 300;

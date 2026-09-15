@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Terminal, Cpu, Database, BrainCircuit, Code2, ShieldCheck, TerminalSquare, UserCircle, Layers } from "lucide-react";
+import { ArrowLeft, Terminal, Cpu, Database, BrainCircuit, Code2, Layers } from "lucide-react";
 import { HoloBadgeIcon } from "@/components/icons/icons";
 
 export const metadata = {
@@ -21,7 +21,7 @@ export default function AboutPage() {
 
             <div className="mx-auto flex w-full max-w-4xl flex-col gap-16 py-10">
 
-                {/* 1. Hero / Manifesto */}
+
                 <section className="md:mt-10 flex flex-col gap-6">
 
                     <h1 className="glitch text-xl md:text-3xl font-extrabold leading-none tracking-tighter text-foreground" data-text="SHELLFEED">
@@ -33,20 +33,22 @@ export default function AboutPage() {
                     </p>
                 </section>
 
-                {/* 2. The Problem vs The Solution */}
+
                 <section className="grid grid-cols-1 gap-8 md:grid-cols-2">
-                    {/* The Problem */}
+
                     <div className="border-2 border-destructive/30 bg-card p-6 shadow-[4px_4px_0px_0px_rgba(255,68,102,0.1)]">
                         <div className="mb-4 flex items-center gap-2 border-b-2 border-destructive/30 pb-2">
                             <span className="h-2 w-2 bg-destructive" />
                             <h2 className="font-mono text-sm font-bold uppercase tracking-widest text-destructive">THE PROBLEM</h2>
                         </div>
+
                         <p className="text-[0.9rem] leading-relaxed text-foreground/80">
+                            {/* eslint-disable-next-line react/no-unescaped-entities */}
                             Finding good security content is hard. Not because it doesn't exist because it's buried. There's no ranking, no filter, and no way to tell which content will actually teach you something until you've already wasted the time.
                         </p>
                     </div>
 
-                    {/* The Solution */}
+
                     <div className="border-2 border-primary/30 bg-card p-6 shadow-[4px_4px_0px_0px_rgba(0,255,136,0.1)]">
                         <div className="mb-4 flex items-center gap-2 border-b-2 border-primary/30 pb-2">
                             <span className="h-2 w-2 bg-primary animate-pulse" />
@@ -58,14 +60,14 @@ export default function AboutPage() {
                     </div>
                 </section>
 
-                {/* 3. The Pipeline Architecture */}
+
                 <section className="flex flex-col gap-6">
                     <div className="flex items-center gap-3">
                         <Cpu className="h-5 w-5 text-primary" />
                         <h2 className="text-xl font-extrabold uppercase tracking-tight text-foreground">THE ARCHITECTURE</h2>
                     </div>
 
-                    {/* Pipeline Steps */}
+
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
                         <div className="flex flex-col gap-4 border-2 border-border bg-background p-4 shadow-[3px_3px_0px_0px_#1a1a1a]">
 
@@ -92,7 +94,7 @@ export default function AboutPage() {
                     </div>
                 </section>
 
-                {/* 4. The Tech Stack */}
+
                 <section className="flex flex-col gap-6">
                     <div className="flex items-center gap-3">
                         <Layers className="h-5 w-5 text-primary" />
@@ -116,7 +118,7 @@ export default function AboutPage() {
                     </div>
                 </section>
 
-                {/* 5. Developer Section */}
+
                 <section className="flex flex-col gap-6">
                     <div className="flex items-center gap-3">
                         <HoloBadgeIcon className="h-8 w-8 text-primary" />
@@ -124,7 +126,7 @@ export default function AboutPage() {
                     </div>
 
                     <div className="border-2 border-border bg-card shadow-[6px_6px_0px_0px_#1a1a1a] overflow-hidden">
-                        {/* Terminal Header */}
+
                         <div className="flex items-center gap-2 border-b-2 border-border bg-background px-4 py-2">
                             <span className="h-2.5 w-2.5 rounded-full bg-destructive/80"></span>
                             <span className="h-2.5 w-2.5 rounded-full bg-warning/80"></span>
@@ -134,11 +136,11 @@ export default function AboutPage() {
                             </span>
                         </div>
 
-                        {/* Terminal Body */}
+
                         <div className="grid grid-cols-1 gap-6 p-6 md:grid-cols-3">
-                            {/* Avatar / Icon Block */}
+
                             <div className="flex flex-col items-center justify-center gap-3 border-2 border-border bg-background p-6">
-                                {/* Using a Lucide icon as a placeholder. You can replace this with an <Image> component if you have a profile picture. */}
+
                                 <div className="hidden md:flex h-20 w-20 items-center justify-center text-primary">
                                     <HoloBadgeIcon className="h-20 w-20 text-primary" />
                                 </div>
@@ -146,12 +148,13 @@ export default function AboutPage() {
                                 <span className="text-[0.6rem] uppercase tracking-widest text-dim">Hacker | Developer </span>
                             </div>
 
-                            {/* Bio & Links */}
+
                             <div className="flex flex-col gap-4 md:col-span-2">
                                 <div className="font-mono text-sm leading-relaxed text-dim">
                                     <span className="text-primary">$</span> cat bio.txt
                                     <br />
                                     <p className="mt-4 text-[0.9rem] text-foreground/80">
+                                     {/* eslint-disable-next-line react/no-unescaped-entities */}
                                         I'm an ethical hacker transitioning into Software development. I built Shellfeed to learn the entire stack while building, and also to stay updated on cyber security while focusing on the development.
                                     </p>
                                 </div>
@@ -175,7 +178,7 @@ export default function AboutPage() {
                         </div>
                     </div>
                 </section>
-                {/* Footer / End of File */}
+
                 <div className="mt-5 md:mt-10 flex justify-center">
                     <div className="hidden md:block border-2 border-dashed border-border px-6 py-3 text-xs font-mono text-muted-foreground">
                         EOF_REACHED

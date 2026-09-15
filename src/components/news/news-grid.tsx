@@ -1,8 +1,6 @@
 import { getNewsFeed } from "@/db/news/data";
 import { FeedLoader } from "../shared/feed-loader";
-import { NewsCard } from "./news-card";
 
-// This async component does the fetching
 export async function NewsGrid({ query, tag }: { query: string; tag: string }) {
     const initialNews = await getNewsFeed(query, tag, 7, 0);
     if (initialNews.length === 0) {

@@ -39,7 +39,7 @@ export default async function WriteupArticlePage({
 
     return (
         <div className="w-full">
-            {/* Desktop Back Button */}
+            
             <Link
                 href={backHref}
                 className="hidden md:flex fixed w-fit p-2 mt-4 ml-10 items-center gap-2 border border-border text-xs uppercase tracking-widest text-dim transition-colors hover:border-primary hover:text-primary shadow-[2px_2px_0px_0px_#1a1a1a] hover:shadow-[3px_3px_0px_0px_#00ff88]"
@@ -52,7 +52,7 @@ export default async function WriteupArticlePage({
 
                 <ReadTracker id={writeup.id} />
 
-                {/* Header */}
+                
                 <div className="flex flex-col gap-10 border-b-2 border-border pb-8">
                     <div className="flex items-center justify-between">
                         <div className="hidden md:flex items-center gap-3">
@@ -62,7 +62,7 @@ export default async function WriteupArticlePage({
                             </span>
                         </div>
 
-                        {/* Mobile Back Button */}
+                        
                         <Link
                             href={backHref}
                             className="md:hidden flex w-fit p-2 md:ml-10 items-center gap-2 border border-border text-xs uppercase tracking-widest text-dim transition-colors hover:border-primary hover:text-primary shadow-[2px_2px_0px_0px_#1a1a1a] hover:shadow-[3px_3px_0px_0px_#00ff88]"
@@ -86,16 +86,16 @@ export default async function WriteupArticlePage({
                     </h1>
                 </div>
 
-                {/* Body */}
+                
                 <div className="pb-10">
                     {writeup.cover_image && <div className="mb-10 border border-border bg-card">
                         <Image
                             src={writeup.cover_image}
                             alt={"image"}
-                            width={1000} // Arbitrary base width
-                            height={500} // Arbitrary base height to maintain aspect ratio
-                            sizes="(max-width: 768px) 100vw, 768px" // Sheet is capped at 768px (3xl)
-                            style={{ width: "100%", height: "auto" }} // Override the arbitrary dimensions
+                            width={1000}
+                            height={500}
+                            sizes="(max-width: 768px) 100vw, 768px" 
+                            style={{ width: "100%", height: "auto" }} 
                             className="object-cover"
                             unoptimized
                         />

@@ -5,12 +5,12 @@ import Image from "next/image";
 import { type WriteupCardType } from "@/db/writeup/data";
 import { cn } from "@/lib/utils";
 import { SaveButton } from "@/components/shared/save-button";
-import { useUserStateStore } from "@/stores/user-state-store";
+import { useUserStateStore } from "@/stores/feed-state-store";
 import { CheckCheck } from "lucide-react";
 import { DismissButton } from "../shared/dismiss-button";
-import { usePathname } from "next/navigation"; // <-- Removed useSearchParams
+import { usePathname } from "next/navigation";
 
-// Safe date formatter to prevent SSR hydration mismatch
+
 const formatCardDate = (dateStr?: string | null) => {
     if (!dateStr) return "N/A";
     try {
@@ -24,15 +24,12 @@ const formatCardDate = (dateStr?: string | null) => {
 
 interface WriteupCardProps {
     writeup: WriteupCardType;
-    index: number;
-    query?: string;
     isCarousel?: boolean;
 }
 
-export function WriteupCard({ writeup, index, isCarousel = false }: WriteupCardProps) {
+export function WriteupCard({ writeup, isCarousel = false }: WriteupCardProps) {
     const pathname = usePathname();
 
-    // Build URL for the dedicated immersive reading page, passing the origin path
     const href = `/writeup/${writeup.id}?from=${pathname}`;
 
     const isRead = useUserStateStore((state) => state.isRead(writeup.id));

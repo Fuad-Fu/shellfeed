@@ -1,10 +1,10 @@
 "use client";
 
 import { Bookmark } from "lucide-react";
-import { useUserStateStore } from "@/stores/user-state-store";
+import { useUserStateStore } from "@/stores/feed-state-store";
 import { cn } from "@/lib/utils";
 
-// 1. Add 'type' to the props interface
+
 interface SaveButtonProps {
     id: string;
     type: "news" | "writeup" | "video";
@@ -22,7 +22,7 @@ export function SaveButton({ id, type }: SaveButtonProps) {
             onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                // 2. Pass 'type' to the toggleFavorite action
+                
                 toggleFavorite(id, type);
             }}
             className={cn(

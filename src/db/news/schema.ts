@@ -1,4 +1,4 @@
-import { pgTable, uuid, text, real, boolean, timestamp, jsonb, integer } from "drizzle-orm/pg-core";
+import { pgTable, uuid, text, real, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
 
 
 export const rawArticles = pgTable("raw_articles", {

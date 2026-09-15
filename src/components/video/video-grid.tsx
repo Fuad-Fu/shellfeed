@@ -1,6 +1,5 @@
 import { getVideosFeed } from "@/db/video/data";
 import { FeedLoader } from "@/components/shared/feed-loader";
-import { VideoCard } from "@/components/video/video-card";
 
 export async function VideoGrid({ query, tag }: { query: string; tag: string }) {
     const initialVideos = await getVideosFeed(query, tag, 7, 0);

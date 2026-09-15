@@ -101,6 +101,6 @@ export type FeedItem = {
     description?: string | null;
     subtitle?: string | null;
     channel_title?: string | null;
-    published_at?: string | null; // <-- Changed to string
+    published_at?: string | null; 
     duration_seconds?: number | null;
 };

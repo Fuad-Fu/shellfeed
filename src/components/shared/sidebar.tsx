@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Newspaper, Video, type LucideIcon, Info, Terminal, Filter, HomeIcon, FileCode, Pen, Search, PenBox, Book, Bookmark } from "lucide-react";
+import { Newspaper, Video, type LucideIcon, HomeIcon, FileCode, Book, Bookmark } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Suspense } from "react";
 import { FeedSearch } from "../home/feed-search";
@@ -16,18 +16,17 @@ interface SidebarContentProps {
 
 
 interface NavItem {
-    slug: "" | "writeup" | "news" | "video" | "saved"; // <-- Add 'saved'
+    slug: "" | "writeup" | "news" | "video" | "saved";
     label: string;
     icon: LucideIcon;
 }
 
-// Update categories array
 const categories: NavItem[] = [
     { slug: "", label: "Home", icon: HomeIcon },
     { slug: "news", label: "News", icon: Newspaper },
     { slug: "writeup", label: "Writeups", icon: FileCode },
     { slug: "video", label: "Videos", icon: Video },
-    { slug: "saved", label: "Saved", icon: Bookmark }, // <-- Add this line
+    { slug: "saved", label: "Saved", icon: Bookmark },
 ];
 
 export function SidebarContent({ onClick }: SidebarContentProps) {
@@ -57,7 +56,6 @@ export function SidebarContent({ onClick }: SidebarContentProps) {
 
     const activeTag = searchParams.get("tag") || "All";
 
-    // 2. Helper to preserve search query when changing tags
     const buildHref = (tag: string) => {
         const params = new URLSearchParams(searchParams.toString());
         if (tag === "All") {
@@ -83,7 +81,6 @@ export function SidebarContent({ onClick }: SidebarContentProps) {
                     </Suspense>
                 </div>
 
-                {/* Explore */}
                 <div className="mt-10 md:m-0 flex flex-col gap-2">
                     <span className="text-[0.65rem] font-medium uppercase tracking-widest text-primary">
                         Explore
@@ -113,7 +110,6 @@ export function SidebarContent({ onClick }: SidebarContentProps) {
                     </div>
                 </div>
 
-                {/* 3. Unified Filter Tags Block */}
                 {activeTags.length > 0 && (
                     <div className="hidden mt-5 md:flex flex-col gap-2">
                         <span className="text-[0.65rem] font-medium uppercase tracking-widest text-primary flex items-center gap-2">
@@ -149,7 +145,6 @@ export function SidebarContent({ onClick }: SidebarContentProps) {
                     </div>
                 )}
 
-                {/* Mobile Links (Styled like Explore) */}
                 <div className="flex flex-col gap-2 md:hidden">
                     <span className="text-[0.65rem] font-medium uppercase tracking-widest text-primary">
                         Info
@@ -199,7 +194,9 @@ export function SidebarContent({ onClick }: SidebarContentProps) {
 export function Sidebar() {
     return (
         <aside className="hidden w-70 shrink-0 border-x border-b bg-background md:block shadow-[-5px_5px_0px_0px_#1a1a1a] ">
-            <SidebarContent />
+            <Suspense fallback={<div className="p-4 text-xs text-dim">Loading...</div>}>
+                <SidebarContent />
+            </Suspense>
         </aside>
     );
 }

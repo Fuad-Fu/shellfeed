@@ -1,6 +1,6 @@
 import { db } from "@/db";
 import { videos, type Video } from "./schema";
-import { desc, ilike, or, eq, count, ne, and, arrayContains, gte } from "drizzle-orm";
+import { desc, ilike, or, eq, ne, and, arrayContains, gte } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import { shuffleArray } from "@/lib/utils";
 
@@ -19,7 +19,7 @@ export const getRandomTopVideos = unstable_cache(
                 })
                 .from(videos)
                 .where(gte(videos.score, 8))
-                .orderBy(desc(videos.score), desc(videos.scored_at)) // Tie-breaker
+                .orderBy(desc(videos.score), desc(videos.scored_at)) 
                 .limit(10);
             return shuffleArray(pool).slice(0, 3);
             
@@ -38,7 +38,7 @@ export const getTopVideos = unstable_cache(
                     published_at: videos.published_at, duration_seconds: videos.duration_seconds, score: videos.score,
                 })
                 .from(videos)
-                .orderBy(desc(videos.score), desc(videos.scored_at)) // Tie-breaker
+                .orderBy(desc(videos.score), desc(videos.scored_at)) 
                 .limit(limit)
                 .offset(offset);
         } catch (error) { console.error("Database Error (getTopVideos):", error); return []; }
@@ -57,7 +57,7 @@ export const searchVideos = unstable_cache(
                 })
                 .from(videos)
                 .where(or(ilike(videos.title, `%${query}%`), ilike(videos.description, `%${query}%`)))
-                .orderBy(desc(videos.score), desc(videos.scored_at)) // Tie-breaker
+                .orderBy(desc(videos.score), desc(videos.scored_at)) 
                 .limit(limit)
                 .offset(offset);
         } catch (error) { console.error("Database Error (searchVideos):", error); return []; }
@@ -69,13 +69,6 @@ export async function getVideoById(id: string) {
     try { const result = await db.select().from(videos).where(eq(videos.id, id)).limit(1); return result[0] || null; }
     catch (error) { console.error("Database Error (getVideoById):", error); return null; }
 }
-
-export const getVideosCount = unstable_cache(
-    async (): Promise<number> => {
-        try { const result = await db.select({ value: count() }).from(videos); return result[0]?.value ?? 0; }
-        catch (error) { console.error("Database Error (Video Count):", error); return 0; }
-    }, ["videos-count"], { revalidate: 300, tags: ["videos"] }
-);
 
 export const getFilteredVideos = unstable_cache(
     async (query?: string, tag?: string, limit: number = 6, offset: number = 0): Promise<VideoCardType[]> => {
@@ -92,7 +85,7 @@ export const getFilteredVideos = unstable_cache(
                 })
                 .from(videos)
                 .where(conditions.length > 0 ? and(...conditions) : undefined)
-                .orderBy(desc(videos.score), desc(videos.scored_at)) // Tie-breaker
+                .orderBy(desc(videos.score), desc(videos.scored_at)) 
                 .limit(limit)
                 .offset(offset);
         } catch (error) { console.error("Database Error (getFilteredVideos):", error); return []; }

@@ -7,7 +7,7 @@ export const rawWriteup = pgTable("raw_writeups", {
     subtitle: text("subtitle"),
     pub_date: text("pub_date"),
     cover_image: text("cover_image"),
-    content_block: text("content_block"), // Or keep as jsonb if you prefer
+    content_block: text("content_block"), 
     source: text("source").notNull().default("infosecwriteups"),
     scraped_at: timestamp("scraped_at", { withTimezone: true }),
     is_scraped: boolean("is_scraped").notNull().default(false),
@@ -18,7 +18,7 @@ export const rawWriteup = pgTable("raw_writeups", {
     score: real("score"),
     reasoning: text("reasoning"),
     scored_at: timestamp("scored_at", { withTimezone: true }),
-    tags: text("tags").array().notNull().default([]), // <-- Changed to text array
+    tags: text("tags").array().notNull().default([]), 
 });
 
 export const writeup = pgTable("writeups", {
@@ -37,7 +37,7 @@ export const writeup = pgTable("writeups", {
     is_favorite: boolean("is_favorite").notNull().default(false),
     is_not_interested: boolean("is_not_interested").notNull().default(false),
     user_notes: text("user_notes"),
-    tags: text("tags").array().notNull().default([]), // <-- Changed to text array
+    tags: text("tags").array().notNull().default([]), 
 });
 
 export type WriteupType = typeof writeup.$inferSelect;

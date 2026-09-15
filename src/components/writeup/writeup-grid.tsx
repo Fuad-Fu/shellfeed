@@ -1,6 +1,5 @@
 import { getWriteupFeed } from "@/db/writeup/data";
 import { FeedLoader } from "@/components/shared/feed-loader";
-import { WriteupCard } from "@/components/writeup/writeup-card";
 
 export async function WriteupGrid({ query, tag }: { query: string; tag: string }) {
     const initialWriteups = await getWriteupFeed(query, tag, 7, 0);

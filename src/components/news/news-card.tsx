@@ -5,13 +5,13 @@ import Image from "next/image";
 import { type ArticleCardType } from "@/db/news/data";
 import { cn } from "@/lib/utils";
 import { SaveButton } from "@/components/shared/save-button";
-import { useUserStateStore } from "@/stores/user-state-store";
+import { useUserStateStore } from "@/stores/feed-state-store";
 import { CheckCheck } from "lucide-react";
 import { DismissButton } from "../shared/dismiss-button";
-import { usePathname } from "next/navigation"; // <-- Removed useSearchParams as we don't need it for dedicated pages
+import { usePathname } from "next/navigation"; 
 
 
-// Safe date formatter to prevent SSR hydration mismatch
+
 const formatCardDate = (dateStr?: string | null) => {
     if (!dateStr) return "N/A";
     try {
@@ -26,15 +26,13 @@ const formatCardDate = (dateStr?: string | null) => {
 
 interface NewsCardProps {
     article: ArticleCardType;
-    index: number;
-    query?: string; // query is no longer needed for the URL, but keep it to not break parent components
     isCarousel?: boolean;
 }
 
-export function NewsCard({ article, index, isCarousel = false }: NewsCardProps) {
-    const pathname = usePathname(); // e.g., "/", "/saved", "/news"
+export function NewsCard({ article, isCarousel = false }: NewsCardProps) {
+    const pathname = usePathname(); 
 
-    // 1. Build URL for the dedicated immersive reading page, passing the origin path
+    
     const href = `/news/${article.id}?from=${pathname}`;
 
     const isRead = useUserStateStore((state) => state.isRead(article.id.toString()));
@@ -50,7 +48,7 @@ export function NewsCard({ article, index, isCarousel = false }: NewsCardProps) 
                 isCarousel && "w-[85%] shrink-0"
             )}
         >
-            {/* ... Image and Button UI ... */}
+            
             <div className="relative h-40 w-full overflow-hidden border-b-2 border-border bg-muted/20">
                 {article.image_url ? (
                     <Image src={article.image_url} alt={article.title} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-cover opacity-80 transition-all duration-300 group-hover:scale-105 group-hover:opacity-100" unoptimized />
@@ -65,7 +63,7 @@ export function NewsCard({ article, index, isCarousel = false }: NewsCardProps) 
                 <SaveButton id={article.id.toString()} type="news" />
             </div>
 
-            {/* ... Body ... */}
+            
             <div className="flex flex-1 flex-col p-5">
                 <h3 className={cn("line-clamp-2 text-base tracking-tighter font-sans leading-snug transition-colors group-hover:text-primary", showRead ? "text-dim" : "text-foreground")}>{article.title}</h3>
                 <div className="mt-auto flex items-center gap-2 pt-4">

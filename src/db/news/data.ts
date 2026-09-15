@@ -1,7 +1,7 @@
 import { db } from "@/db";
 import { articles, type Article } from "@/db/news/schema";
 import { shuffleArray } from "@/lib/utils";
-import { desc, ilike, or, eq, count, and, sql, gte } from "drizzle-orm";
+import { desc, ilike, or, eq, and, sql, gte } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 
 export type ArticleCardType = Pick<
@@ -53,7 +53,7 @@ export const getTopFeeds = unstable_cache(
                 .from(articles)
                 .orderBy(desc(articles.score), desc(articles.scored_at))
                 .limit(limit)
-                .offset(offset); // <-- ENSURE THIS IS HERE
+                .offset(offset); 
         } catch (error) {
             console.error("Database Error:", error);
             return [];
@@ -85,7 +85,7 @@ export const searchArticles = unstable_cache(
                 )
                 .orderBy(desc(articles.score), desc(articles.scored_at))
                 .limit(limit)
-                .offset(offset); // <-- ENSURE THIS IS HERE
+                .offset(offset); 
         } catch (error) {
             console.error("Database Error:", error);
             return [];
@@ -105,20 +105,6 @@ export async function getArticleById(id: string) {
         return null;
     }
 }
-
-export const getNewsCount = unstable_cache(
-    async (): Promise<number> => {
-        try {
-            const result = await db.select({ value: count() }).from(articles);
-            return result[0]?.value ?? 0;
-        } catch (error) {
-            console.error("Database Error (News Count):", error);
-            return 0;
-        }
-    },
-    ["news-count"],
-    { revalidate: 300, tags: ["news"] }
-);
 
 export const getFilteredFeeds = unstable_cache(
     async (query?: string, tag?: string, limit: number = 3, offset: number = 0): Promise<ArticleCardType[]> => {
@@ -152,7 +138,7 @@ export const getFilteredFeeds = unstable_cache(
                 .where(conditions.length > 0 ? and(...conditions) : undefined)
                 .orderBy(desc(articles.score), desc(articles.scored_at))
                 .limit(limit)
-                .offset(offset); // <-- ENSURE THIS IS HERE
+                .offset(offset); 
         } catch (error) {
             console.error("Database Error (getFilteredFeeds):", error);
             return [];

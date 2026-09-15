@@ -1,7 +1,5 @@
 import { Container } from "@/components/shared/container";
 import Navbar from "@/components/shared/navbar";
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 
 export default function ImmersiveLayout({
     children,

@@ -23,7 +23,7 @@ export async function TopFeeds({ query = "" }: { query?: string }) {
                     <h2 className="text-lg font-extrabold uppercase tracking-tight text-dim">Search Results</h2>
                 </div>
                 <div className="border-2 border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-                    No articles found matching "{query}".
+                    No articles found matching - {query}.
                 </div>
             </section>
         );
@@ -47,8 +47,8 @@ export async function TopFeeds({ query = "" }: { query?: string }) {
                         )}
                     </div>
                     <div className="flex md:grid md:grid-cols-3 gap-6 overflow-x-auto no-scrollbar pb-4 md:pb-0">
-                        {videos.map((video, index) => (
-                            <VideoCard key={video.id} video={video} index={index} isCarousel />
+                        {videos.map((video) => (
+                            <VideoCard key={video.id} video={video} isCarousel />
                         ))}
                     </div>
                 </section>
@@ -70,8 +70,8 @@ export async function TopFeeds({ query = "" }: { query?: string }) {
                         )}
                     </div>
                     <div className="flex md:grid md:grid-cols-3 gap-6 overflow-x-auto no-scrollbar pb-4 md:pb-0">
-                        {writeups.map((writeup, index) => (
-                            <WriteupCard key={writeup.id} writeup={writeup} index={index} query={query} isCarousel />
+                        {writeups.map((writeup) => (
+                            <WriteupCard key={writeup.id} writeup={writeup} isCarousel />
                         ))}
                     </div>
                 </section>
@@ -93,8 +93,8 @@ export async function TopFeeds({ query = "" }: { query?: string }) {
                         )}
                     </div>
                     <div className="flex md:grid md:grid-cols-3 gap-6 overflow-x-auto no-scrollbar pb-4 md:pb-0">
-                        {news.map((article, index) => (
-                            <NewsCard key={article.id} article={article} index={index} query={query} isCarousel />
+                        {news.map((article) => (
+                            <NewsCard key={article.id} article={article} isCarousel />
                         ))}
                     </div>
                 </section>

@@ -1,5 +1,3 @@
-import { ArticleSheet } from "@/components/news/article-sheet";
-import { Writeupheet } from "@/components/writeup/writeup-sheet";
 import { Container } from "@/components/shared/container";
 import Navbar from "@/components/shared/navbar";
 import { Sidebar } from "@/components/shared/sidebar";
@@ -23,8 +21,6 @@ export default async function DashboardLayout({
                     <div className="flex-1 px-2 md:px-4">
                         {children}
                     </div>
-                    <ArticleSheet />
-                    <Writeupheet/>
                 </main>
             </div>
 

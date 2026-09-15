@@ -8,7 +8,21 @@ import { SaveButton } from "@/components/shared/save-button";
 import { useUserStateStore } from "@/stores/user-state-store";
 import { CheckCheck } from "lucide-react";
 import { DismissButton } from "../shared/dismiss-button";
-import { usePathname, useSearchParams } from "next/navigation"; // <-- Import hooks
+import { usePathname } from "next/navigation"; // <-- Removed useSearchParams as we don't need it for dedicated pages
+
+
+// Safe date formatter to prevent SSR hydration mismatch
+const formatCardDate = (dateStr?: string | null) => {
+    if (!dateStr) return "N/A";
+    try {
+        const date = new Date(dateStr);
+        if (isNaN(date.getTime())) return dateStr;
+        return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    } catch {
+        return dateStr;
+    }
+};
+
 
 interface NewsCardProps {
     article: ArticleCardType;
@@ -19,12 +33,9 @@ interface NewsCardProps {
 
 export function NewsCard({ article, index, isCarousel = false }: NewsCardProps) {
     const pathname = usePathname(); // e.g., "/", "/saved", "/news"
-    const searchParams = useSearchParams(); // Preserves existing search params like ?q=apache
 
-    // 1. Build URL anchored to CURRENT path
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("nid", article.id.toString());
-    const href = `${pathname}?${params.toString()}`;
+    // 1. Build URL for the dedicated immersive reading page, passing the origin path
+    const href = `/news/${article.id}?from=${pathname}`;
 
     const isRead = useUserStateStore((state) => state.isRead(article.id.toString()));
     const hasHydrated = useUserStateStore((state) => state._hasHydrated);
@@ -46,24 +57,24 @@ export function NewsCard({ article, index, isCarousel = false }: NewsCardProps) 
                 ) : (
                     <div className="flex h-full w-full items-center justify-center"><span className="font-mono text-[0.65rem] uppercase tracking-widest text-muted-foreground">No Image</span></div>
                 )}
-                <div className="absolute left-0 top-0 z-10 bg-background/80 px-3 py-1.5 text-xs font-bold text-foreground backdrop-blur-sm">{String(index + 1).padStart(2, "0")}</div>
+                <div className="absolute left-0 top-0 z-10 bg-background/80 px-3 py-1.5 text-xs font-bold text-foreground backdrop-blur-sm">{article.score}</div>
             </div>
 
             <div className="absolute right-2 top-2 z-10 flex items-center gap-2">
-                {(pathname !== "/") && <DismissButton id={article.id.toString()} />}
+                {(pathname !== "/" && pathname !== "/saved") && <DismissButton id={article.id.toString()} />}
                 <SaveButton id={article.id.toString()} type="news" />
             </div>
 
             {/* ... Body ... */}
             <div className="flex flex-1 flex-col p-5">
                 <h3 className={cn("line-clamp-2 text-base tracking-tighter font-sans leading-snug transition-colors group-hover:text-primary", showRead ? "text-dim" : "text-foreground")}>{article.title}</h3>
-                <div className="mt-auto flex items-center gap-2 pt-4 border-t-2 border-border">
+                <div className="mt-auto flex items-center gap-2 pt-4">
                     {showRead ? (
                         <span className="flex items-center gap-1 text-[0.65rem] font-mono uppercase tracking-wide text-primary"><CheckCheck className="h-3 w-3" /> Read</span>
                     ) : (
                         <span className="text-[0.65rem] font-mono uppercase tracking-wide text-dim">SRC: THN</span>
                     )}
-                    <span className="ml-auto border-2 border-primary bg-primary/10 px-2 py-0.5 text-[0.65rem] font-bold text-primary">SCORE: {article.score.toFixed(1)}</span>
+                    <span className="ml-auto px-2 py-0.5 text-[0.65rem] font-bold text-dim">{formatCardDate(article.date)}</span>
                 </div>
             </div>
         </Link>

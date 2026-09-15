@@ -46,10 +46,10 @@ export function VideoCard({ video, index, isCarousel = false }: VideoCardProps) 
                 ) : (
                     <div className="flex h-full w-full items-center justify-center"><span className="font-mono text-[0.65rem] uppercase tracking-widest text-muted-foreground">No Thumbnail</span></div>
                 )}
-                <div className="absolute left-0 top-0 z-10 bg-background/80 px-3 py-1.5 text-xs font-bold text-foreground backdrop-blur-sm">{String(index + 1).padStart(2, "0")}</div>
+                <div className="absolute left-0 top-0 z-10 bg-background/80 px-3 py-1.5 text-xs font-bold text-foreground backdrop-blur-sm">{video.score}</div>
 
                 <div className="absolute right-2 top-2 z-10 flex items-center gap-2">
-                    {(pathname !== "/") && <DismissButton id={video.id.toString()} />}
+                    {(pathname !== "/" && pathname !== "/saved") && <DismissButton id={video.id.toString()} />}
                     <SaveButton id={video.id} type="video" />
                 </div>
             </div>

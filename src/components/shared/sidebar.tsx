@@ -123,10 +123,10 @@ export function SidebarContent({ onClick }: SidebarContentProps) {
                             <Link
                                 href={buildHref("All")}
                                 className={cn(
-                                    "border px-2 py-1 text-[0.65rem] font-medium uppercase tracking-wide transition-colors",
+                                    "border px-2 py-1 text-[0.65rem] font-medium uppercase tracking-wide transition-colors shadow-[2px_2px_0px_0px_#1a1a1a]",
                                     activeTag === "All"
-                                        ? "bg-primary-dim text-foreground border-primary"
-                                        : "text-dim hover:bg-background hover:text-foreground hover:border-white/50"
+                                        ? "bg-primary-dim text-foreground border-primary shadow-[2px_2px_0px_0px_#00ff88]"
+                                        : "text-dim hover:bg-background hover:text-foreground hover:border-white/50 hover:shadow-[2px_2px_0px_0px_#777777]"
                                 )}
                             >
                                 All
@@ -136,10 +136,10 @@ export function SidebarContent({ onClick }: SidebarContentProps) {
                                     key={tag}
                                     href={buildHref(tag)}
                                     className={cn(
-                                        "border px-2 py-1 text-[0.65rem] font-medium uppercase tracking-wide transition-colors",
+                                        "border px-2 py-1 text-[0.65rem] font-medium uppercase tracking-wide transition-colors shadow-[2px_2px_0px_0px_#1a1a1a]",
                                         activeTag === tag
-                                            ? "bg-primary-dim text-foreground border-primary"
-                                            : "text-dim hover:bg-background hover:text-foreground hover:border-white/50"
+                                            ? "bg-primary-dim text-foreground border-primary shadow-[2px_2px_0px_0px_#00ff88]"
+                                            : "text-dim hover:bg-background hover:text-foreground hover:border-white/50 hover:shadow-[2px_2px_0px_0px_#777777]"
                                     )}
                                 >
                                     {tag}

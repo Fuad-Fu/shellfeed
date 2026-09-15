@@ -8,7 +8,7 @@ import { WriteupCard } from "@/components/writeup/writeup-card";
 import { VideoCard } from "@/components/video/video-card";
 
 export async function TopFeeds({ query = "" }: { query?: string }) {
-    // 1. If searching, fetch 3 search results. Otherwise, fetch the cached random 3.
+    
     const [news, writeups, videos] = await Promise.all([
         query ? searchArticles(query, 3) : getRandomTopFeeds(),
         query ? searchWriteup(query, 3) : getRandomTopWriteup(),

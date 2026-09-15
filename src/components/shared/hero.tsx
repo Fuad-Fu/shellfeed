@@ -47,10 +47,10 @@ export default function Hero() {
                             <span className="text-foreground">shellfeed init</span>
                         </div>
                         <div className="text-muted-foreground">
-                            <span className="text-primary">›</span> scraping sources... <span className="text-foreground">[OK]</span>
+                            <span className="text-primary">›</span> scraping sources...
                         </div>
                         <div className="text-muted-foreground">
-                            <span className="text-primary">›</span> ai scoring enabled... <span className="text-foreground">[OK]</span>
+                            <span className="text-primary">›</span> AI feed scoring completed.
                         </div>
                         <div className="flex items-center gap-2 pt-1">
                             <span className="text-primary">›</span>

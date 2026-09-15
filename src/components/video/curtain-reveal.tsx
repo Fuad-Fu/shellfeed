@@ -162,7 +162,7 @@ export function CurtainReveal({ children }: { children: ReactNode }) {
                 <button
                     type="button"
                     onClick={() => setIsOpen(false)}
-                    className="absolute top-1.5 right-2 z-30 px-3 py-1 bg-card border-2 border-border text-dim font-mono text-xs uppercase tracking-widest hover:text-primary hover:border-foreground transition-colors shadow-[2px_2px_0px_0px_#000] cursor-pointer"
+                    className="absolute top-1.5 right-2 z-30 px-3 py-1 bg-card border-2 border-border text-dim font-mono text-xs uppercase tracking-widest hover:text-primary hover:-translate-x-1 transition-all shadow-[2px_2px_0px_0px_#000] cursor-pointer"
                 >
                     Focus
                 </button>

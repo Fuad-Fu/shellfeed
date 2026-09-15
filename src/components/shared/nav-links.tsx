@@ -10,9 +10,7 @@ export function NavLinks() {
     return (
         <div className="hidden md:flex items-center gap-6 text-sm font-mono uppercase tracking-widest text-dim">
             <Link
-                href="https://github.com"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="/about"
                 className={cn(
                     "group flex items-center gap-2 border-2 border-border bg-card px-10 py-1.5 text-sm font-bold uppercase tracking-widest ",
                     pathname === "/about"

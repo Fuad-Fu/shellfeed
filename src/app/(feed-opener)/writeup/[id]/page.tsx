@@ -42,7 +42,7 @@ export default async function WriteupArticlePage({
             {/* Desktop Back Button */}
             <Link
                 href={backHref}
-                className="hidden md:flex w-fit p-2 mt-4 ml-10 items-center gap-2 border border-border text-xs uppercase tracking-widest text-dim transition-colors hover:border-primary hover:text-primary shadow-[2px_2px_0px_0px_#1a1a1a] hover:shadow-[3px_3px_0px_0px_#00ff88]"
+                className="hidden md:flex fixed w-fit p-2 mt-4 ml-10 items-center gap-2 border border-border text-xs uppercase tracking-widest text-dim transition-colors hover:border-primary hover:text-primary shadow-[2px_2px_0px_0px_#1a1a1a] hover:shadow-[3px_3px_0px_0px_#00ff88]"
             >
                 <ArrowLeft className="h-4 w-4" />
                 Back to Feed

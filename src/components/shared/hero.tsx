@@ -25,7 +25,7 @@ export default function Hero() {
                     </h1>
 
                     <p className="text-sm md:text-base max-w-sm text-dim leading-relaxed">
-                        AI curated feed of latest threat news, writeups and videos filtered by relevance and scored for impact.
+                        AI curated feed of latest threat news, writeups and videos filtered for relevance and scored for impact.
                     </p>
                 </div>
 

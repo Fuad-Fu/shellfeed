@@ -9,11 +9,11 @@ import { CollapsibleDescription } from "@/components/video/collapsible-descripti
 
 const formatDuration = (seconds: number | null) => {
     if (!seconds) return "";
-    
+
     const h = Math.floor(seconds / 3600);
     const m = Math.floor((seconds % 3600) / 60);
     const s = seconds % 60;
-    
+
     if (h > 0) {
         return `${h}:${m < 10 ? "0" : ""}${m}:${s < 10 ? "0" : ""}${s}`;
     } else {
@@ -58,7 +58,7 @@ export default async function VideoPlayerPage({
 
             <Link
                 href={backHref}
-                className="flex w-fit -mx-4 items-center gap-2 border-2 border-border bg-card p-2 px-3 text-xs font-bold uppercase tracking-widest text-dim shadow-[2px_2px_0px_0px_#1a1a1a] transition-all hover:border-primary hover:text-primary hover:shadow-[3px_3px_0px_0px_#00ff88]"
+                className="hidden md:flex w-fit -mx-4 items-center gap-2 border-2 border-border bg-card p-2 px-3 text-xs font-bold uppercase tracking-widest text-dim shadow-[2px_2px_0px_0px_#1a1a1a] transition-all hover:border-primary hover:text-primary hover:shadow-[3px_3px_0px_0px_#00ff88]"
             >
                 <ArrowLeft className="h-4 w-4" />
                 Back to Feed
@@ -170,6 +170,12 @@ export default async function VideoPlayerPage({
                     </CurtainReveal>
                 </aside>
 
+                <Link
+                    href={backHref}
+                    className=" md:hidden flex items-center justify-center"
+                >
+                    <span className="flex justify-center my-4 items-center gap-2 border-2 border-border bg-card p-2 px-3 text-xs font-bold uppercase tracking-widest text-dim shadow-[2px_2px_0px_0px_#1a1a1a]"> <ArrowLeft className="h-4 w-4" /> Back to Feed</span>
+                </Link>
             </div>
         </div>
     );

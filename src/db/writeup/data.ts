@@ -11,28 +11,22 @@ export type WriteupCardType = Pick<
 
 export const getRandomTopWriteup = unstable_cache(
     async (): Promise<WriteupCardType[]> => {
-        try {
-            const pool = await db
-                .select({
-                    id: writeup.id,
-                    title: writeup.title,
-                    url: writeup.url,
-                    cover_image: writeup.cover_image,
-                    subtitle: writeup.subtitle,
-                    pub_date: writeup.pub_date,
-                    score: writeup.score,
-                })
-                .from(writeup)
-                .where(gte(writeup.score, 8.5)) 
-                .orderBy(desc(writeup.score), desc(writeup.scored_at))
-                .limit(10);
-            
-            return shuffleArray(pool).slice(0, 3);
-
-        } catch (error) {
-            console.error("Database Error (getTopWriteup):", error);
-            return [];
-        }
+        const pool = await db
+            .select({
+                id: writeup.id,
+                title: writeup.title,
+                url: writeup.url,
+                cover_image: writeup.cover_image,
+                subtitle: writeup.subtitle,
+                pub_date: writeup.pub_date,
+                score: writeup.score,
+            })
+            .from(writeup)
+            .where(gte(writeup.score, 8.5)) 
+            .orderBy(desc(writeup.score), desc(writeup.scored_at))
+            .limit(10);
+        
+        return shuffleArray(pool).slice(0, 3);
     },
     ["random-top-writeup"],
     { revalidate: 300, tags: ["writeup"] }
@@ -40,26 +34,20 @@ export const getRandomTopWriteup = unstable_cache(
 
 export const getTopWriteup = unstable_cache(
     async (limit: number = 6, offset: number = 0): Promise<WriteupCardType[]> => {
-        try {
-            return await db
-                .select({
-                    id: writeup.id,
-                    title: writeup.title,
-                    url: writeup.url,
-                    cover_image: writeup.cover_image,
-                    subtitle: writeup.subtitle,
-                    pub_date: writeup.pub_date,
-                    score: writeup.score,
-                })
-                .from(writeup)
-                
-                .orderBy(desc(writeup.score), desc(writeup.scored_at))
-                .limit(limit)
-                .offset(offset); 
-        } catch (error) {
-            console.error("Database Error (getTopWriteup):", error);
-            return [];
-        }
+        return await db
+            .select({
+                id: writeup.id,
+                title: writeup.title,
+                url: writeup.url,
+                cover_image: writeup.cover_image,
+                subtitle: writeup.subtitle,
+                pub_date: writeup.pub_date,
+                score: writeup.score,
+            })
+            .from(writeup)
+            .orderBy(desc(writeup.score), desc(writeup.scored_at))
+            .limit(limit)
+            .offset(offset); 
     },
     ["top-writeup"],
     { revalidate: 300, tags: ["writeup"] }
@@ -67,94 +55,77 @@ export const getTopWriteup = unstable_cache(
 
 export const searchWriteup = unstable_cache(
     async (query: string, limit: number = 50, offset: number = 0): Promise<WriteupCardType[]> => {
-        try {
-            return await db
-                .select({
-                    id: writeup.id,
-                    title: writeup.title,
-                    url: writeup.url,
-                    cover_image: writeup.cover_image,
-                    subtitle: writeup.subtitle,
-                    pub_date: writeup.pub_date,
-                    score: writeup.score,
-                })
-                .from(writeup)
-                .where(
-                    or(
-                        ilike(writeup.title, `%${query}%`),
-                        ilike(writeup.subtitle, `%${query}%`)
-                    )
+        return await db
+            .select({
+                id: writeup.id,
+                title: writeup.title,
+                url: writeup.url,
+                cover_image: writeup.cover_image,
+                subtitle: writeup.subtitle,
+                pub_date: writeup.pub_date,
+                score: writeup.score,
+            })
+            .from(writeup)
+            .where(
+                or(
+                    ilike(writeup.title, `%${query}%`),
+                    ilike(writeup.subtitle, `%${query}%`)
                 )
-                
-                .orderBy(desc(writeup.score), desc(writeup.scored_at))
-                .limit(limit)
-                .offset(offset); 
-        } catch (error) {
-            console.error("Database Error (searchWriteup):", error);
-            return [];
-        }
+            )
+            .orderBy(desc(writeup.score), desc(writeup.scored_at))
+            .limit(limit)
+            .offset(offset); 
     },
     ["search-writeup"],
     { revalidate: 300, tags: ["writeup"] }
 );
 
 export async function getWriteupById(id: string) {
-    try {
-        const result = await db
-            .select()
-            .from(writeup)
-            .where(eq(writeup.id, id))
-            .limit(1);
-        return result[0] || null;
-    } catch (error) {
-        console.error("Database Error (getWriteupById):", error);
-        return null;
-    }
+    const result = await db
+        .select()
+        .from(writeup)
+        .where(eq(writeup.id, id))
+        .limit(1);
+        
+    return result[0] || null;
 }
 
 export const getFilteredWriteup = unstable_cache(
     async (query?: string, tag?: string, limit: number = 6, offset: number = 0): Promise<WriteupCardType[]> => {
-        try {
-            const conditions = [];
+        const conditions = [];
 
-            if (query) {
-                conditions.push(
-                    or(
-                        ilike(writeup.title, `%${query}%`),
-                        ilike(writeup.subtitle, `%${query}%`)
-                    )
-                );
-            }
-
-            if (tag) {
-                conditions.push(arrayContains(writeup.tags, [tag]));
-            }
-
-            return await db
-                .select({
-                    id: writeup.id,
-                    title: writeup.title,
-                    url: writeup.url,
-                    cover_image: writeup.cover_image,
-                    subtitle: writeup.subtitle,
-                    pub_date: writeup.pub_date,
-                    score: writeup.score,
-                })
-                .from(writeup)
-                .where(conditions.length > 0 ? and(...conditions) : undefined)
-                
-                .orderBy(desc(writeup.score), desc(writeup.scored_at))
-                .limit(limit)
-                .offset(offset); 
-        } catch (error) {
-            console.error("Database Error (getFilteredWriteup):", error);
-            return [];
+        if (query) {
+            conditions.push(
+                or(
+                    ilike(writeup.title, `%${query}%`),
+                    ilike(writeup.subtitle, `%${query}%`)
+                )
+            );
         }
+
+        if (tag) {
+            conditions.push(arrayContains(writeup.tags, [tag]));
+        }
+
+        return await db
+            .select({
+                id: writeup.id,
+                title: writeup.title,
+                url: writeup.url,
+                cover_image: writeup.cover_image,
+                subtitle: writeup.subtitle,
+                pub_date: writeup.pub_date,
+                score: writeup.score,
+            })
+            .from(writeup)
+            .where(conditions.length > 0 ? and(...conditions) : undefined)
+            .orderBy(desc(writeup.score), desc(writeup.scored_at))
+            .limit(limit)
+            .offset(offset); 
     },
     ["filtered-writeup"],
     { revalidate: 300, tags: ["writeup"] }
 );
-
 
 export async function getWriteupFeed(query?: string, tag?: string, limit: number = 6, offset: number = 0): Promise<WriteupCardType[]> {
     if (query || tag) {

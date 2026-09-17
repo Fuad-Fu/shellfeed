@@ -31,7 +31,7 @@ export default async function VideoPage({
                 <UnreadToggle />
             </div>
 
-            <Suspense fallback={null}>
+            <Suspense fallback={<VideoGridSkeleton />}>
                 <MobileTagFilter tags={VIDEO_TAGS} basePath="/video" />
             </Suspense>
 

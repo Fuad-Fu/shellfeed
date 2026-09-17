@@ -18,7 +18,7 @@ export default function Hero() {
                     
 
                     <h1
-                        className="glitch text-2xl md:text-3xl max-w-lg font-sans font-bold leading-tight tracking-tight"
+                        className="glitch text-[1.65rem] md:text-3xl max-w-lg font-sans font-bold leading-tight tracking-tight"
                         data-text="AI Powered Security Feed For Hackers"
                     >
                         AI Powered Security Feed  <span className="text-primary">For Hackers</span>

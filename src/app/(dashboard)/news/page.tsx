@@ -32,7 +32,7 @@ export default async function NewsPage({
                 <UnreadToggle />
             </div>
 
-            <Suspense fallback={null}>
+            <Suspense fallback={<NewsGridSkeleton />}>
                 <MobileTagFilter tags={NEWS_TAGS} basePath="/news" />
             </Suspense>
 

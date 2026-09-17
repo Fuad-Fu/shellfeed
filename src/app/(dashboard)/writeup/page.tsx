@@ -31,7 +31,7 @@ export default async function WriteupPage({
                 <UnreadToggle />
             </div>
 
-            <Suspense fallback={null}>
+            <Suspense fallback={<WriteupGridSkeleton />}>
                 <MobileTagFilter tags={WRITEUP_TAGS} basePath="/writeup" />
             </Suspense>
 

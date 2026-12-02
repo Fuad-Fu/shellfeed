@@ -155,7 +155,7 @@ export default function AboutPage() {
                                     <br />
                                     <p className="mt-4 text-[0.9rem] text-foreground/80">
                                      {/* eslint-disable-next-line react/no-unescaped-entities */}
-                                        I'm an ethical hacker transitioning into Software development. I built Shellfeed to learn the entire stack while building, and also to stay updated on cyber security while focusing on the development.
+                                        I'm an ethical hacker transitioning into software development. I built shellfeed to learn while building, and also to stay updated on cyber security while focusing on the development.
                                     </p>
                                 </div>
 

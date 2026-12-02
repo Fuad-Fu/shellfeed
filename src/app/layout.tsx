@@ -18,8 +18,8 @@ const jetBrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Shellfeed — Hacker Intelligence",
-  description: "AI-curated feed of CVE exploits, writeup, and threat news.",
+  title: "Shellfeed",
+  description: "AI-curated feed of CVE exploits, writeups, and threat news.",
 };
 
 export default function RootLayout({
